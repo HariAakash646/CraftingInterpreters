@@ -1,0 +1,21 @@
+#pragma once
+
+#include "token_type.h"
+#include <string>
+#include <variant>
+
+typedef std::variant<std::monostate, double, std::string> Literal;
+
+class Token
+{
+private:
+    TokenType::TokenType type;
+    std::string lexeme;
+    Literal literal;
+    int line;
+
+public:
+    Token(TokenType::TokenType type, std::string lexeme, Literal literal, int line);
+
+    std::string to_string();
+};
