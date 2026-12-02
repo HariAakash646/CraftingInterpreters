@@ -9,13 +9,13 @@ typedef std::variant<std::monostate, double, std::string> Literal;
 class Token
 {
 private:
-    TokenType::TokenType type;
+    TokenTypeNS::TokenType type;
     std::string lexeme;
     Literal literal;
     int line;
 
 public:
-    Token(TokenType::TokenType type, std::string lexeme, Literal literal, int line);
+    Token(TokenTypeNS::TokenType type, std::string lexeme, Literal literal, int line);
 
     std::string to_string();
 };

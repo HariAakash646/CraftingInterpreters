@@ -1,3 +1,5 @@
+#include "lox.h"
+
 #include "token.h"
 #include "scanner.h"
 
@@ -10,7 +12,7 @@
 #include <vector>
 #include <format>
 
-namespace
+namespace Lox
 {
     bool had_error = false;
 
@@ -38,15 +40,17 @@ namespace
 
     void run_file(std::string path)
     {
-        std::ifstream file(path, std::ios::binary | std::ios::ate);
+        std::ifstream file(path, std::ios::binary);
         if (!file)
             throw std::runtime_error("Cannot open " + path);
 
         std::ostringstream ss;
         ss << file.rdbuf();
+
         run(ss.str());
 
-        if(had_error) {
+        if (had_error)
+        {
             std::exit(65);
         }
     }
@@ -61,23 +65,7 @@ namespace
         {
             run(line);
             had_error = false;
+            std::cout << "> ";
         }
-    }
-}
-
-int main(int argc, char *argv[])
-{
-    if (argc > 2)
-    {
-        std::cout << "Usage: jlox script" << std::endl;
-        return 64;
-    }
-    else if (argc == 2)
-    {
-        run_file(argv[1]);
-    }
-    else
-    {
-        run_prompt();
     }
 }

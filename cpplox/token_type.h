@@ -2,7 +2,7 @@
 
 #include <string>
 
-namespace TokenType
+namespace TokenTypeNS
 {
     enum class TokenType
     {
@@ -16,12 +16,13 @@ namespace TokenType
         MINUS,
         PLUS,
         SEMICOLON,
-        SLSH,
+        SLASH,
         STAR,
 
         // One or two character tokens
         BANG,
         BANG_EQUAL,
+        EQUAL,
         EQUAL_EQUAL,
         GREATER,
         GREATER_EQUAL,
@@ -77,7 +78,7 @@ namespace TokenType
             return "PLUS";
         case TokenType::SEMICOLON:
             return "SEMICOLON";
-        case TokenType::SLSH:
+        case TokenType::SLASH:
             return "SLSH";
         case TokenType::STAR:
             return "STAR";
@@ -87,6 +88,8 @@ namespace TokenType
             return "BANG";
         case TokenType::BANG_EQUAL:
             return "BANG_EQUAL";
+        case TokenType::EQUAL:
+            return "EQUAL";
         case TokenType::EQUAL_EQUAL:
             return "EQUAL_EQUAL";
         case TokenType::GREATER:
