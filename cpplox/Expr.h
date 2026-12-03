@@ -13,15 +13,15 @@ struct Unary;
 
 struct ExprVisitor {
 	virtual ~ExprVisitor() = default;
-	virtual Object visitBinary(const Binary& e) = 0;
-	virtual Object visitGrouping(const Grouping& e) = 0;
-	virtual Object visitLiteral(const Literal& e) = 0;
-	virtual Object visitUnary(const Unary& e) = 0;
+	virtual Object visitBinary(const Binary& e) const = 0;
+	virtual Object visitGrouping(const Grouping& e) const = 0;
+	virtual Object visitLiteral(const Literal& e) const = 0;
+	virtual Object visitUnary(const Unary& e) const = 0;
 };
 
 struct Expr {
 	virtual ~Expr() = default;
-	virtual Object accept(ExprVisitor& v) const = 0;
+	virtual Object accept(const ExprVisitor& v) const = 0;
 };
 
 struct Binary : Expr {
@@ -31,7 +31,7 @@ struct Binary : Expr {
 	std::unique_ptr<Expr> left;
 	Token oper;
 	std::unique_ptr<Expr> right;
-	Object accept(ExprVisitor& v) const override { return v.visitBinary(*this); }
+	Object accept(const ExprVisitor& v) const override { return v.visitBinary(*this); }
 };
 
 struct Grouping : Expr {
@@ -39,7 +39,7 @@ struct Grouping : Expr {
 		: expression(std::move(expression)) {}
 
 	std::unique_ptr<Expr> expression;
-	Object accept(ExprVisitor& v) const override { return v.visitGrouping(*this); }
+	Object accept(const ExprVisitor& v) const override { return v.visitGrouping(*this); }
 };
 
 struct Literal : Expr {
@@ -47,7 +47,7 @@ struct Literal : Expr {
 		: value(std::move(value)) {}
 
 	Object value;
-	Object accept(ExprVisitor& v) const override { return v.visitLiteral(*this); }
+	Object accept(const ExprVisitor& v) const override { return v.visitLiteral(*this); }
 };
 
 struct Unary : Expr {
@@ -56,7 +56,7 @@ struct Unary : Expr {
 
 	Token oper;
 	std::unique_ptr<Expr> right;
-	Object accept(ExprVisitor& v) const override { return v.visitUnary(*this); }
+	Object accept(const ExprVisitor& v) const override { return v.visitUnary(*this); }
 };
 
 }

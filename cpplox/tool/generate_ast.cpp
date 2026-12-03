@@ -35,7 +35,7 @@ void define_visitor(std::ofstream &writer_h, std::string basename, std::vector<s
     for (std::string type : types)
     {
         std::string class_name = trim(split(type, ':')[0]);
-        writer_h << std::format("\tvirtual Object visit{0}(const {0}& e) = 0;\n", class_name);
+        writer_h << std::format("\tvirtual Object visit{0}(const {0}& e) const = 0;\n", class_name);
     }
     writer_h << "};\n\n";
 }
@@ -90,7 +90,7 @@ void define_type(std::ofstream &writer_h, std::string basename, std::string clas
         writer_h << ";\n";
     }
 
-    writer_h << std::format("\tObject accept({}Visitor& v) const override {{ return v.visit{}(*this); }}\n", basename, classname);
+    writer_h << std::format("\tObject accept(const {}Visitor& v) const override {{ return v.visit{}(*this); }}\n", basename, classname);
     writer_h << "};\n";
 }
 
@@ -117,7 +117,7 @@ void define_ast(std::string output_dir, std::string basename, std::vector<std::s
 
     writer_h << std::format("struct {} {{\n", basename);
     writer_h << std::format("\tvirtual ~{}() = default;\n", basename);
-    writer_h << std::format("\tvirtual Object accept({}Visitor& v) const = 0;\n", basename);
+    writer_h << std::format("\tvirtual Object accept(const {}Visitor& v) const = 0;\n", basename);
     writer_h << "};\n\n";
 
     for (std::string type : types)

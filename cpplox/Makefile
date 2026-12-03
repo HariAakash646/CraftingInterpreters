@@ -1,17 +1,25 @@
 CXX      = g++-15
 CXXFLAGS = -std=c++20 -Wall -Wextra -g
 
-SRCS = $(wildcard *.cpp)
-OBJS = $(SRCS:.cpp=.o)
-TARGET = cpplox
+MAINS       = main.cpp ast_printer.cpp
+SHARED      = $(filter-out $(MAINS), $(wildcard *.cpp))
+SHARED_OBJS = $(SHARED:.cpp=.o)
 
-$(TARGET): $(OBJS)
+TARGET = cpplox
+OTHER  = ast_printer
+
+all: $(TARGET) $(OTHER)
+
+$(TARGET): main.o $(SHARED_OBJS)
+	$(CXX) $(CXXFLAGS) -o $@ $^
+
+$(OTHER): ast_printer.o $(SHARED_OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $^
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -f *.o $(TARGET) $(OTHER)
 
-.PHONY: clean
+.PHONY: all clean
