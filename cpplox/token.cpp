@@ -1,7 +1,7 @@
 #include "token.h"
 #include <format>
 
-Token::Token(TokenTypeNS::TokenType type, std::string lexeme, Literal literal, int line) : type(type), lexeme(lexeme), literal(literal), line(line) {}
+Token::Token(TokenTypeNS::TokenType type, std::string lexeme, Object literal, int line) : type(type), lexeme(lexeme), literal(literal), line(line) {}
 
 std::string Token::to_string()
 {

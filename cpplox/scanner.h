@@ -32,14 +32,13 @@ private:
         {"this", TokenType::THIS},
         {"true", TokenType::TRUE},
         {"var", TokenType::VAR},
-        {"while", TokenType::WHILE}
-    };
+        {"while", TokenType::WHILE}};
 
     bool is_at_end();
     void scan_token();
     char advance();
     void add_token(TokenTypeNS::TokenType type);
-    void add_token(TokenTypeNS::TokenType type, Literal literal);
+    void add_token(TokenTypeNS::TokenType type, Object literal);
     bool match(char expected);
     char peek();
     void string();

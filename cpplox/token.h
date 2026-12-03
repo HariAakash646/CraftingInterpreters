@@ -4,18 +4,18 @@
 #include <string>
 #include <variant>
 
-typedef std::variant<std::monostate, double, std::string> Literal;
+using Object = std::variant<std::monostate, double, std::string>;
 
 class Token
 {
 private:
     TokenTypeNS::TokenType type;
     std::string lexeme;
-    Literal literal;
+    Object literal;
     int line;
 
 public:
-    Token(TokenTypeNS::TokenType type, std::string lexeme, Literal literal, int line);
+    Token(TokenTypeNS::TokenType type, std::string lexeme, Object literal, int line);
 
     std::string to_string();
 };

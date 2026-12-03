@@ -1,6 +1,5 @@
 #include "scanner.h"
 #include "lox.h"
-#include <iostream>
 
 Scanner::Scanner(std::string source) : source(source)
 {
@@ -118,7 +117,7 @@ void Scanner::add_token(TokenType type)
     add_token(type, std::monostate{});
 }
 
-void Scanner::add_token(TokenType type, Literal literal)
+void Scanner::add_token(TokenType type, Object literal)
 {
     std::string text = source.substr(start, current - start);
     tokens.push_back(Token(type, text, literal, line));

@@ -3,7 +3,7 @@ CXXFLAGS = -std=c++20 -Wall -Wextra -g
 
 SRCS = $(wildcard *.cpp)
 OBJS = $(SRCS:.cpp=.o)
-TARGET = app
+TARGET = cpplox
 
 $(TARGET): $(OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $^
