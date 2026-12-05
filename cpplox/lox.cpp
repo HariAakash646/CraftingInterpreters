@@ -1,7 +1,8 @@
 #include "lox.h"
 
-#include "token.h"
 #include "scanner.h"
+#include "parser.h"
+#include "ast_printer.h"
 
 #include <ios>
 #include <iostream>
@@ -27,15 +28,36 @@ namespace Lox
         report(line, "", message);
     }
 
+    void error(Token token, std::string message)
+    {
+        if (token.type == TokenTypeNS::TokenType::EOF_TOK)
+        {
+            report(token.line, " at end", message);
+        }
+        else
+        {
+            report(token.line, std::format(" at'{}'", token.lexeme), message);
+        }
+    }
+
     void run(std::string source)
     {
         Scanner scanner(source);
         std::vector<Token> tokens = scanner.scan_tokens();
 
-        for (Token token : tokens)
+        for (auto token : tokens)
         {
-            std::cout << token.to_string() << "\n";
+            std::cout << token.lexeme << " ";
         }
+        std::cout << "\n";
+
+        Parser parser(tokens);
+        auto expression = parser.parse();
+
+        if (had_error)
+            return;
+
+        std::cout << AstPrinter().print(*expression) << "\n";
     }
 
     void run_file(std::string path)

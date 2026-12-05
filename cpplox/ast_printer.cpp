@@ -44,10 +44,10 @@ std::string AstPrinter::print(ast::Expr &expr)
     return object_to_string(expr.accept(*this));
 }
 
-int main()
-{
-    ast::Binary expression(std::make_unique<ast::Unary>(ast::Unary(Token(TokenTypeNS::TokenType::MINUS, "-", std::monostate{}, 1), std::make_unique<ast::Literal>(ast::Literal(Object(123.))))),
-                           Token(TokenTypeNS::TokenType::STAR, "*", std::monostate{}, 1), std::make_unique<ast::Grouping>(ast::Grouping(std::make_unique<ast::Literal>(ast::Literal(45.67)))));
+// int main()
+// {
+//     ast::Binary expression(std::make_unique<ast::Unary>(ast::Unary(Token(TokenTypeNS::TokenType::MINUS, "-", std::monostate{}, 1), std::make_unique<ast::Literal>(ast::Literal(Object(123.))))),
+//                            Token(TokenTypeNS::TokenType::STAR, "*", std::monostate{}, 1), std::make_unique<ast::Grouping>(ast::Grouping(std::make_unique<ast::Literal>(ast::Literal(45.67)))));
 
-    std::cout << AstPrinter().print(expression);
-}
+//     std::cout << AstPrinter().print(expression);
+// }

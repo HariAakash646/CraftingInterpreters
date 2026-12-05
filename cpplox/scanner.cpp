@@ -125,7 +125,7 @@ void Scanner::add_token(TokenType type, Object literal)
 
 bool Scanner::match(char expected)
 {
-    if (!is_at_end())
+    if (is_at_end())
         return false;
     if (source[current] != expected)
         return false;

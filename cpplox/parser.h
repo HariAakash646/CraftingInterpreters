@@ -1,0 +1,44 @@
+#pragma once
+
+#include "token.h"
+#include "Expr.h"
+#include "token_type.h"
+
+#include <vector>
+
+class Parser
+{
+public:
+    Parser(std::vector<Token> tokens);
+
+    std::unique_ptr<ast::Expr> parse();
+
+private:
+    std::vector<Token> tokens;
+    int current = 0;
+
+    std::unique_ptr<ast::Expr> expression();
+    std::unique_ptr<ast::Expr> equality();
+    std::unique_ptr<ast::Expr> comparison();
+    std::unique_ptr<ast::Expr> term();
+    std::unique_ptr<ast::Expr> factor();
+    std::unique_ptr<ast::Expr> unary();
+    std::unique_ptr<ast::Expr> primary();
+
+    bool match(std::vector<TokenTypeNS::TokenType> types);
+    bool check(TokenTypeNS::TokenType type);
+
+    Token advance();
+    bool is_at_end();
+    Token peek();
+    Token previous();
+
+    struct ParseError : std::runtime_error {
+        ParseError() : std::runtime_error("") {}
+    };
+
+    Token consume(TokenTypeNS::TokenType type, std::string message);
+    ParseError error(Token token, std::string message);
+    void synchronize();
+
+};

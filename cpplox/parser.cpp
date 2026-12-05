@@ -1,0 +1,192 @@
+#include "parser.h"
+
+#include "lox.h"
+
+using namespace TokenTypeNS;
+
+Parser::Parser(std::vector<Token> tokens) : tokens(tokens) {}
+
+std::unique_ptr<ast::Expr> Parser::expression()
+{
+    return equality();
+}
+
+std::unique_ptr<ast::Expr> Parser::equality()
+{
+    auto expr = comparison();
+    while (match({TokenType::BANG_EQUAL, TokenType::EQUAL_EQUAL}))
+    {
+        Token oper = previous();
+        auto right = comparison();
+        expr = std::make_unique<ast::Binary>(ast::Binary(std::move(expr), oper, std::move(right)));
+    }
+
+    return expr;
+}
+
+std::unique_ptr<ast::Expr> Parser::comparison()
+{
+    auto expr = term();
+
+    while (match({TokenType::GREATER, TokenType::GREATER_EQUAL, TokenType::LESS, TokenType::LESS_EQUAL}))
+    {
+        Token oper = previous();
+        auto right = term();
+        expr = std::make_unique<ast::Binary>(ast::Binary(std::move(expr), oper, std::move(right)));
+    }
+
+    return expr;
+}
+
+std::unique_ptr<ast::Expr> Parser::term()
+{
+    auto expr = factor();
+
+    while (match({TokenType::PLUS, TokenType::MINUS}))
+    {
+        Token oper = previous();
+        auto right = factor();
+        expr = std::make_unique<ast::Binary>(ast::Binary(std::move(expr), oper, std::move(right)));
+    }
+
+    return expr;
+}
+
+std::unique_ptr<ast::Expr> Parser::factor()
+{
+    auto expr = unary();
+
+    while (match({TokenType::STAR, TokenType::SLASH}))
+    {
+        Token oper = previous();
+        auto right = unary();
+        expr = std::make_unique<ast::Binary>(ast::Binary(std::move(expr), oper, std::move(right)));
+    }
+
+    return expr;
+}
+
+std::unique_ptr<ast::Expr> Parser::unary()
+{
+    if (match({TokenType::BANG, TokenType::MINUS}))
+    {
+        Token oper = previous();
+        auto right = unary();
+        return std::make_unique<ast::Unary>(ast::Unary(oper, std::move(right)));
+    }
+
+    return primary();
+}
+
+std::unique_ptr<ast::Expr> Parser::primary()
+{
+    if (match({TokenType::TRUE}))
+        return std::make_unique<ast::Literal>(ast::Literal(true));
+    if (match({TokenType::FALSE}))
+        return std::make_unique<ast::Literal>(ast::Literal(false));
+    if (match({TokenType::NIL}))
+        return std::make_unique<ast::Literal>(ast::Literal(std::monostate{}));
+
+    if (match({TokenType::NUMBER, TokenType::STRING}))
+    {
+        return std::make_unique<ast::Literal>(previous().literal);
+    }
+
+    if (match({TokenType::LEFT_PAREN}))
+    {
+        auto expr = expression();
+        consume(TokenType::RIGHT_PAREN, "Expect ')' after expression.");
+        return std::make_unique<ast::Grouping>(ast::Grouping(std::move(expr)));
+    }
+
+    throw error(peek(), "Expect expression.");
+}
+
+bool Parser::match(std::vector<TokenType> types)
+{
+    for (auto type : types)
+    {
+        if (check(type))
+        {
+            advance();
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Parser::check(TokenType type)
+{
+    if (is_at_end())
+        return false;
+    return peek().type == type;
+}
+
+Token Parser::advance()
+{
+    if (!is_at_end())
+        current++;
+    return previous();
+}
+
+bool Parser::is_at_end()
+{
+    return peek().type == TokenType::EOF_TOK;
+}
+
+Token Parser::peek()
+{
+    return tokens[current];
+}
+
+Token Parser::previous()
+{
+    return tokens[current - 1];
+}
+
+Token Parser::consume(TokenType type, std::string message)
+{
+    if (check(type))
+        return advance();
+
+    throw error(peek(), message);
+}
+
+Parser::ParseError Parser::error(Token token, std::string message)
+{
+    Lox::error(token, message);
+    return ParseError();
+}
+
+void Parser::synchronize()
+{
+    advance();
+    while (!is_at_end())
+    {
+        if (previous().type == TokenType::SEMICOLON)
+            return;
+
+        switch (peek().type)
+        {
+        case TokenType::CLASS:
+        case TokenType::FOR:
+        case TokenType::FUN:
+        case TokenType::IF:
+        case TokenType::PRINT:
+        case TokenType::RETURN:
+        case TokenType::VAR:
+        case TokenType::WHILE:
+            return;
+        }
+        advance();
+    }
+}
+
+std::unique_ptr<ast::Expr> Parser::parse() {
+    try {
+        return expression();
+    }
+    catch (const ParseError&) {
+        return nullptr;
+    }
+}
