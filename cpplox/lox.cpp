@@ -2,7 +2,6 @@
 
 #include "scanner.h"
 #include "parser.h"
-#include "ast_printer.h"
 #include "interpreter.h"
 
 #include <ios>
