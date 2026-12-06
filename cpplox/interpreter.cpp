@@ -51,9 +51,9 @@ Object Interpreter::visitBinary(const ast::Binary &expr) const
         check_number_operands(expr.oper, left, right);
         return std::get<double>(left) * std::get<double>(right);
     case TokenType::PLUS:
-        if (std::holds_alternative<double>(right) && std::holds_alternative<double>(right))
+        if (std::holds_alternative<double>(left) && std::holds_alternative<double>(right))
             return std::get<double>(left) + std::get<double>(right);
-        else if (std::holds_alternative<std::string>(right) && std::holds_alternative<std::string>(right))
+        else if (std::holds_alternative<std::string>(left) && std::holds_alternative<std::string>(right))
             return std::get<std::string>(left) + std::get<std::string>(right);
         else
             throw RuntimeError(expr.oper, "Operands must be two numbers or two strings.");
