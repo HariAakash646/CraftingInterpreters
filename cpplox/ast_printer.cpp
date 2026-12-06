@@ -1,8 +1,8 @@
 #include "ast_printer.h"
-#include "token_type.h"
+// #include "token_type.h"
 
-#include <memory>
-#include <iostream>
+// #include <memory>
+// #include <iostream>
 
 Object AstPrinter::visitBinary(const ast::Binary &expr) const
 {
