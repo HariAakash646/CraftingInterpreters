@@ -90,7 +90,7 @@ namespace Lox
 
     void runtime_error(const RuntimeError &error)
     {
-        std::cout << std::format("{}\n[line {}]", error.what(), error.token.line);
+        std::cout << std::format("{}\n[line {}]\n", error.what(), error.token.line);
         had_runtime_error = true;
     }
 }
