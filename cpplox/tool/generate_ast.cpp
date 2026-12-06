@@ -46,14 +46,7 @@ void display_field(std::ofstream &writer_h, std::string &field, std::string &bas
     auto field_type_name = split(field, ' ');
     auto type = field_type_name[0];
 
-    if (type == basename)
-    {
-        writer_h << std::format("std::unique_ptr<{}> ", basename);
-    }
-    else
-    {
-        writer_h << type + " ";
-    }
+    writer_h << std::format("std::unique_ptr<{}> ", type);
     writer_h << field_type_name[1];
 }
 
@@ -101,6 +94,7 @@ void define_ast(std::string output_dir, std::string basename, std::vector<std::s
 
     writer_h << "#pragma once\n\n";
     writer_h << "#include \"token.h\"\n\n";
+    // writer_h << "#include \"interpreter.h\"\n\n";
 
     writer_h << "#include <memory>\n\n";
 
@@ -141,4 +135,5 @@ int main(int argc, char *argv[])
     std::string output_dir = argv[1];
 
     define_ast(output_dir, "Expr", {"Binary : Expr left, Token oper, Expr right", "Grouping: Expr expression", "Literal: Object value", "Unary: Token oper, Expr right"});
+    define_ast(output_dir, "Stmt", {"Expression : Expr expression", "Print : Expr expression"});
 }

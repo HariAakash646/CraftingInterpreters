@@ -29,11 +29,11 @@ namespace ast
 
     struct Binary : Expr
     {
-        Binary(std::unique_ptr<Expr> left, Token oper, std::unique_ptr<Expr> right)
+        Binary(std::unique_ptr<Expr> left, std::unique_ptr<Token> oper, std::unique_ptr<Expr> right)
             : left(std::move(left)), oper(std::move(oper)), right(std::move(right)) {}
 
         std::unique_ptr<Expr> left;
-        Token oper;
+        std::unique_ptr<Token> oper;
         std::unique_ptr<Expr> right;
         Object accept(const ExprVisitor &v) const override { return v.visitBinary(*this); }
     };
@@ -49,19 +49,19 @@ namespace ast
 
     struct Literal : Expr
     {
-        Literal(Object value)
+        Literal(std::unique_ptr<Object> value)
             : value(std::move(value)) {}
 
-        Object value;
+        std::unique_ptr<Object> value;
         Object accept(const ExprVisitor &v) const override { return v.visitLiteral(*this); }
     };
 
     struct Unary : Expr
     {
-        Unary(Token oper, std::unique_ptr<Expr> right)
+        Unary(std::unique_ptr<Token> oper, std::unique_ptr<Expr> right)
             : oper(std::move(oper)), right(std::move(right)) {}
 
-        Token oper;
+        std::unique_ptr<Token> oper;
         std::unique_ptr<Expr> right;
         Object accept(const ExprVisitor &v) const override { return v.visitUnary(*this); }
     };

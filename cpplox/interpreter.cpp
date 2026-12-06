@@ -10,7 +10,7 @@ using namespace TokenTypeNS;
 
 Object Interpreter::visitLiteral(const ast::Literal &expr) const
 {
-    return expr.value;
+    return *expr.value;
 }
 
 Object Interpreter::visitGrouping(const ast::Grouping &expr) const
@@ -22,10 +22,10 @@ Object Interpreter::visitUnary(const ast::Unary &expr) const
 {
     Object right = evaluate(*expr.right);
 
-    switch (expr.oper.type)
+    switch (expr.oper->type)
     {
     case TokenType::MINUS:
-        check_number_operand(expr.oper, right);
+        check_number_operand(*expr.oper, right);
         return -std::get<double>(right);
     case TokenType::BANG:
         return !is_truthy(right);
@@ -39,16 +39,16 @@ Object Interpreter::visitBinary(const ast::Binary &expr) const
     Object left = evaluate(*expr.left);
     Object right = evaluate(*expr.right);
 
-    switch (expr.oper.type)
+    switch (expr.oper->type)
     {
     case TokenType::MINUS:
-        check_number_operands(expr.oper, left, right);
+        check_number_operands(*expr.oper, left, right);
         return std::get<double>(left) - std::get<double>(right);
     case TokenType::SLASH:
-        check_number_operands(expr.oper, left, right);
+        check_number_operands(*expr.oper, left, right);
         return std::get<double>(left) / std::get<double>(right);
     case TokenType::STAR:
-        check_number_operands(expr.oper, left, right);
+        check_number_operands(*expr.oper, left, right);
         return std::get<double>(left) * std::get<double>(right);
     case TokenType::PLUS:
         if (std::holds_alternative<double>(left) && std::holds_alternative<double>(right))
@@ -56,18 +56,18 @@ Object Interpreter::visitBinary(const ast::Binary &expr) const
         else if (std::holds_alternative<std::string>(left) && std::holds_alternative<std::string>(right))
             return std::get<std::string>(left) + std::get<std::string>(right);
         else
-            throw RuntimeError(expr.oper, "Operands must be two numbers or two strings.");
+            throw RuntimeError(*expr.oper, "Operands must be two numbers or two strings.");
     case TokenType::GREATER:
-        check_number_operands(expr.oper, left, right);
+        check_number_operands(*expr.oper, left, right);
         return std::get<double>(left) > std::get<double>(right);
     case TokenType::GREATER_EQUAL:
-        check_number_operands(expr.oper, left, right);
+        check_number_operands(*expr.oper, left, right);
         return std::get<double>(left) >= std::get<double>(right);
     case TokenType::LESS:
-        check_number_operands(expr.oper, left, right);
+        check_number_operands(*expr.oper, left, right);
         return std::get<double>(left) < std::get<double>(right);
     case TokenType::LESS_EQUAL:
-        check_number_operands(expr.oper, left, right);
+        check_number_operands(*expr.oper, left, right);
         return std::get<double>(left) <= std::get<double>(right);
     case TokenType::EQUAL_EQUAL:
         return is_equal(left, right);

@@ -18,7 +18,7 @@ std::unique_ptr<ast::Expr> Parser::equality()
     {
         Token oper = previous();
         auto right = comparison();
-        expr = std::make_unique<ast::Binary>(ast::Binary(std::move(expr), oper, std::move(right)));
+        expr = std::make_unique<ast::Binary>(ast::Binary(std::move(expr), std::make_unique<Token>(oper), std::move(right)));
     }
 
     return expr;
@@ -32,7 +32,7 @@ std::unique_ptr<ast::Expr> Parser::comparison()
     {
         Token oper = previous();
         auto right = term();
-        expr = std::make_unique<ast::Binary>(ast::Binary(std::move(expr), oper, std::move(right)));
+        expr = std::make_unique<ast::Binary>(ast::Binary(std::move(expr), std::make_unique<Token>(oper), std::move(right)));
     }
 
     return expr;
@@ -46,7 +46,7 @@ std::unique_ptr<ast::Expr> Parser::term()
     {
         Token oper = previous();
         auto right = factor();
-        expr = std::make_unique<ast::Binary>(ast::Binary(std::move(expr), oper, std::move(right)));
+        expr = std::make_unique<ast::Binary>(ast::Binary(std::move(expr), std::make_unique<Token>(oper), std::move(right)));
     }
 
     return expr;
@@ -60,7 +60,7 @@ std::unique_ptr<ast::Expr> Parser::factor()
     {
         Token oper = previous();
         auto right = unary();
-        expr = std::make_unique<ast::Binary>(ast::Binary(std::move(expr), oper, std::move(right)));
+        expr = std::make_unique<ast::Binary>(ast::Binary(std::move(expr), std::make_unique<Token>(oper), std::move(right)));
     }
 
     return expr;
@@ -72,7 +72,7 @@ std::unique_ptr<ast::Expr> Parser::unary()
     {
         Token oper = previous();
         auto right = unary();
-        return std::make_unique<ast::Unary>(ast::Unary(oper, std::move(right)));
+        return std::make_unique<ast::Unary>(ast::Unary(std::make_unique<Token>(oper), std::move(right)));
     }
 
     return primary();
@@ -81,15 +81,15 @@ std::unique_ptr<ast::Expr> Parser::unary()
 std::unique_ptr<ast::Expr> Parser::primary()
 {
     if (match({TokenType::TRUE}))
-        return std::make_unique<ast::Literal>(ast::Literal(true));
+        return std::make_unique<ast::Literal>(ast::Literal(std::make_unique<Object>(true)));
     if (match({TokenType::FALSE}))
-        return std::make_unique<ast::Literal>(ast::Literal(false));
+        return std::make_unique<ast::Literal>(ast::Literal(std::make_unique<Object>(false)));
     if (match({TokenType::NIL}))
-        return std::make_unique<ast::Literal>(ast::Literal(std::monostate{}));
+        return std::make_unique<ast::Literal>(ast::Literal(std::make_unique<Object>(std::monostate{})));
 
     if (match({TokenType::NUMBER, TokenType::STRING}))
     {
-        return std::make_unique<ast::Literal>(previous().literal);
+        return std::make_unique<ast::Literal>(std::make_unique<Object>(previous().literal));
     }
 
     if (match({TokenType::LEFT_PAREN}))

@@ -6,7 +6,7 @@
 
 Object AstPrinter::visitBinary(const ast::Binary &expr) const
 {
-    return parenthesize(expr.oper.lexeme, expr.left, expr.right);
+    return parenthesize(expr.oper->lexeme, expr.left, expr.right);
 }
 
 Object AstPrinter::visitGrouping(const ast::Grouping &expr) const
@@ -16,16 +16,16 @@ Object AstPrinter::visitGrouping(const ast::Grouping &expr) const
 
 Object AstPrinter::visitLiteral(const ast::Literal &expr) const
 {
-    if (std::holds_alternative<std::monostate>(expr.value))
+    if (std::holds_alternative<std::monostate>(*expr.value))
     {
         return "nil";
     }
-    return expr.value;
+    return *expr.value;
 }
 
 Object AstPrinter::visitUnary(const ast::Unary &expr) const
 {
-    return parenthesize(expr.oper.lexeme, expr.right);
+    return parenthesize(expr.oper->lexeme, expr.right);
 }
 
 template <typename... Exprs>
