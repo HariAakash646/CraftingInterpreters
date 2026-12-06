@@ -49,12 +49,12 @@ namespace Lox
         std::vector<Token> tokens = scanner.scan_tokens();
 
         Parser parser(tokens);
-        auto expression = parser.parse();
+        auto statements = parser.parse();
 
         if (had_error)
             return;
 
-        interpreter.interpret(*expression);
+        interpreter.interpret(statements);
     }
 
     void run_file(std::string path)

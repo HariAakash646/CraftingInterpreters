@@ -111,15 +111,34 @@ void Interpreter::check_number_operands(const Token &oper, const Object &left, c
     throw RuntimeError(oper, "Operand must be a number.");
 }
 
-void Interpreter::interpret(const ast::Expr &expression) const
+void Interpreter::interpret(const std::vector<std::unique_ptr<ast::Stmt>> &statements) const
 {
     try
     {
-        Object value = evaluate(expression);
-        std::cout << object_to_string(value) << "\n";
+        for (auto &statement : statements)
+        {
+            execute(statement);
+        }
     }
     catch (RuntimeError &error)
     {
         Lox::runtime_error(error);
     }
+}
+
+Object Interpreter::visitExpressionStmt(const ast::Expression &stmt) const
+{
+    evaluate(*stmt.expression);
+    return std::monostate{};
+}
+
+Object Interpreter::visitPrintStmt(const ast::Print &stmt) const
+{
+    Object value = evaluate(*stmt.expression);
+    std::cout << object_to_string(value) << "\n";
+    return std::monostate{};
+}
+
+void Interpreter::execute(const std::unique_ptr<ast::Stmt> &stmt) const {
+    stmt->accept(*this);
 }
