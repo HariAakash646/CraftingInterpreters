@@ -2,6 +2,7 @@
 
 #include "token.h"
 #include "Expr.h"
+#include "Stmt.h"
 #include "token_type.h"
 
 #include <vector>
@@ -11,7 +12,7 @@ class Parser
 public:
     Parser(std::vector<Token> tokens);
 
-    std::unique_ptr<ast::Expr> parse();
+    std::vector<std::unique_ptr<ast::Stmt>> parse();
 
 private:
     std::vector<Token> tokens;
@@ -40,5 +41,9 @@ private:
     Token consume(TokenTypeNS::TokenType type, std::string message);
     ParseError error(Token token, std::string message);
     void synchronize();
+
+    std::unique_ptr<ast::Stmt> statement();
+    std::unique_ptr<ast::Stmt> printStatement();
+    std::unique_ptr<ast::Stmt> expressionStatement();
 
 };

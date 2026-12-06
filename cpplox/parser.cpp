@@ -184,11 +184,34 @@ void Parser::synchronize()
     }
 }
 
-std::unique_ptr<ast::Expr> Parser::parse() {
-    try {
-        return expression();
+std::vector<std::unique_ptr<ast::Stmt>> Parser::parse()
+{
+    std::vector<std::unique_ptr<ast::Stmt>> statements;
+
+    while (!is_at_end())
+    {
+        statements.push_back(statement());
     }
-    catch (const ParseError&) {
-        return nullptr;
-    }
+
+    return statements;
+}
+
+std::unique_ptr<ast::Stmt> Parser::statement()
+{
+    if (match({TokenType::PRINT}))
+        return printStatement();
+    return expressionStatement();
+}
+
+std::unique_ptr<ast::Stmt> Parser::printStatement()
+{
+    auto value = expression();
+    consume(TokenType::SEMICOLON, "Expect ';' after value.");
+    return std::make_unique<ast::Print>(ast::Print(std::move(value)));
+}
+
+std::unique_ptr<ast::Stmt> Parser::expressionStatement() {
+    auto expr = expression();
+    consume(TokenType::SEMICOLON, "Expect ';' after expression.");
+    return std::make_unique<ast::Expression>(ast::Expression(std::move(expr)));
 }

@@ -1,13 +1,14 @@
 #include "Expr.h"
+#include "Stmt.h"
 // #include "Stmt.h"
 
-class Interpreter : ast::ExprVisitor
+class Interpreter : ast::ExprVisitor, ast::StmtVisitor
 {
 public:
-    Object visitLiteral(const ast::Literal &expr) const override;
-    Object visitGrouping(const ast::Grouping &expr) const override;
-    Object visitUnary(const ast::Unary &expr) const override;
-    Object visitBinary(const ast::Binary &expr) const override;
+    Object visitLiteralExpr(const ast::Literal &expr) const override;
+    Object visitGroupingExpr(const ast::Grouping &expr) const override;
+    Object visitUnaryExpr(const ast::Unary &expr) const override;
+    Object visitBinaryExpr(const ast::Binary &expr) const override;
 
     void interpret(const ast::Expr &expression) const;
 

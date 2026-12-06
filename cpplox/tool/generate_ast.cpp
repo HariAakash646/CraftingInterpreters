@@ -35,7 +35,7 @@ void define_visitor(std::ofstream &writer_h, std::string basename, std::vector<s
     for (std::string type : types)
     {
         std::string class_name = trim(split(type, ':')[0]);
-        writer_h << std::format("\tvirtual Object visit{0}(const {0}& e) const = 0;\n", class_name);
+        writer_h << std::format("\tvirtual Object visit{0}{1}(const {0}& e) const = 0;\n", class_name, basename);
     }
     writer_h << "};\n\n";
 }
@@ -83,18 +83,24 @@ void define_type(std::ofstream &writer_h, std::string basename, std::string clas
         writer_h << ";\n";
     }
 
-    writer_h << std::format("\tObject accept(const {}Visitor& v) const override {{ return v.visit{}(*this); }}\n", basename, classname);
+    writer_h << std::format("\tObject accept(const {0}Visitor& v) const override {{ return v.visit{1}{0}(*this); }}\n", basename, classname);
     writer_h << "};\n";
 }
 
-void define_ast(std::string output_dir, std::string basename, std::vector<std::string> types)
+void define_ast(std::string output_dir, std::string basename, std::vector<std::string> types, std::vector<std::string> includes = {})
 {
     std::string path_h = std::format("{}/{}.h", output_dir, basename);
     std::ofstream writer_h(path_h);
 
     writer_h << "#pragma once\n\n";
     writer_h << "#include \"token.h\"\n\n";
-    // writer_h << "#include \"interpreter.h\"\n\n";
+
+    for (auto file : includes)
+    {
+        writer_h << std::format("#include \"{}.h\"\n", file);
+    }
+    if (includes.size())
+        writer_h << "\n";
 
     writer_h << "#include <memory>\n\n";
 
@@ -135,5 +141,5 @@ int main(int argc, char *argv[])
     std::string output_dir = argv[1];
 
     define_ast(output_dir, "Expr", {"Binary : Expr left, Token oper, Expr right", "Grouping: Expr expression", "Literal: Object value", "Unary: Token oper, Expr right"});
-    define_ast(output_dir, "Stmt", {"Expression : Expr expression", "Print : Expr expression"});
+    define_ast(output_dir, "Stmt", {"Expression : Expr expression", "Print : Expr expression"}, {"Expr"});
 }

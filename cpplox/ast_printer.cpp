@@ -4,17 +4,17 @@
 // #include <memory>
 // #include <iostream>
 
-Object AstPrinter::visitBinary(const ast::Binary &expr) const
+Object AstPrinter::visitBinaryExpr(const ast::Binary &expr) const
 {
     return parenthesize(expr.oper->lexeme, expr.left, expr.right);
 }
 
-Object AstPrinter::visitGrouping(const ast::Grouping &expr) const
+Object AstPrinter::visitGroupingExpr(const ast::Grouping &expr) const
 {
     return parenthesize("group", expr.expression);
 }
 
-Object AstPrinter::visitLiteral(const ast::Literal &expr) const
+Object AstPrinter::visitLiteralExpr(const ast::Literal &expr) const
 {
     if (std::holds_alternative<std::monostate>(*expr.value))
     {
@@ -23,7 +23,7 @@ Object AstPrinter::visitLiteral(const ast::Literal &expr) const
     return *expr.value;
 }
 
-Object AstPrinter::visitUnary(const ast::Unary &expr) const
+Object AstPrinter::visitUnaryExpr(const ast::Unary &expr) const
 {
     return parenthesize(expr.oper->lexeme, expr.right);
 }

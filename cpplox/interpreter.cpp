@@ -8,17 +8,17 @@
 
 using namespace TokenTypeNS;
 
-Object Interpreter::visitLiteral(const ast::Literal &expr) const
+Object Interpreter::visitLiteralExpr(const ast::Literal &expr) const
 {
     return *expr.value;
 }
 
-Object Interpreter::visitGrouping(const ast::Grouping &expr) const
+Object Interpreter::visitGroupingExpr(const ast::Grouping &expr) const
 {
     return evaluate(*expr.expression);
 }
 
-Object Interpreter::visitUnary(const ast::Unary &expr) const
+Object Interpreter::visitUnaryExpr(const ast::Unary &expr) const
 {
     Object right = evaluate(*expr.right);
 
@@ -34,7 +34,7 @@ Object Interpreter::visitUnary(const ast::Unary &expr) const
     }
 }
 
-Object Interpreter::visitBinary(const ast::Binary &expr) const
+Object Interpreter::visitBinaryExpr(const ast::Binary &expr) const
 {
     Object left = evaluate(*expr.left);
     Object right = evaluate(*expr.right);
