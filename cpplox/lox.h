@@ -1,5 +1,6 @@
 #pragma once
 
+#include "runtime_error.h"
 #include "token.h"
 
 #include <string>
@@ -17,4 +18,6 @@ namespace Lox
     void run_file(std::string path);
 
     void run_prompt();
+
+    void runtime_error(const RuntimeError &error);
 }

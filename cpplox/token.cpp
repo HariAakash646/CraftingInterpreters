@@ -24,9 +24,13 @@ std::string object_to_string(const Object &object)
     }
     else if (std::holds_alternative<double>(object))
     {
-        return std::to_string(std::get<double>(object));
+        std::string text = std::to_string(std::get<double>(object));
+        while (text.find('.') != std::string::npos && (text.ends_with("0") || text.ends_with(".")))
+            text.pop_back();
+        return text;
     }
-    else if (std::holds_alternative<bool>(object)) {
+    else if (std::holds_alternative<bool>(object))
+    {
         return std::to_string(std::get<bool>(object));
     }
     return "nil";

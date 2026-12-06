@@ -177,6 +177,8 @@ void Parser::synchronize()
         case TokenType::VAR:
         case TokenType::WHILE:
             return;
+        default:
+            break;
         }
         advance();
     }

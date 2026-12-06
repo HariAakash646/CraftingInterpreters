@@ -3,6 +3,7 @@
 #include "scanner.h"
 #include "parser.h"
 #include "ast_printer.h"
+#include "interpreter.h"
 
 #include <ios>
 #include <iostream>
@@ -16,6 +17,9 @@
 namespace Lox
 {
     bool had_error = false;
+    bool had_runtime_error = false;
+
+    Interpreter interpreter = Interpreter();
 
     void report(int line, std::string where, std::string message)
     {
@@ -45,19 +49,13 @@ namespace Lox
         Scanner scanner(source);
         std::vector<Token> tokens = scanner.scan_tokens();
 
-        for (auto token : tokens)
-        {
-            std::cout << token.lexeme << " ";
-        }
-        std::cout << "\n";
-
         Parser parser(tokens);
         auto expression = parser.parse();
 
         if (had_error)
             return;
 
-        std::cout << AstPrinter().print(*expression) << "\n";
+        interpreter.interpret(*expression);
     }
 
     void run_file(std::string path)
@@ -72,9 +70,9 @@ namespace Lox
         run(ss.str());
 
         if (had_error)
-        {
             std::exit(65);
-        }
+        if (had_runtime_error)
+            std::exit(70);
     }
 
     void run_prompt()
@@ -89,5 +87,11 @@ namespace Lox
             had_error = false;
             std::cout << "> ";
         }
+    }
+
+    void runtime_error(const RuntimeError &error)
+    {
+        std::cout << std::format("{}\n[line {}]", error.what(), error.token.line);
+        had_runtime_error = true;
     }
 }

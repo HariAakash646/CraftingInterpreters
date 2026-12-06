@@ -1,6 +1,10 @@
 #include "interpreter.h"
 
+#include "lox.h"
+#include "runtime_error.h"
+
 #include <variant>
+#include <iostream>
 
 using namespace TokenTypeNS;
 
@@ -21,10 +25,8 @@ Object Interpreter::visitUnary(const ast::Unary &expr) const
     switch (expr.oper.type)
     {
     case TokenType::MINUS:
-        if (std::holds_alternative<double>(right))
-            return -std::get<double>(right);
-        else
-            return std::monostate{};
+        check_number_operand(expr.oper, right);
+        return -std::get<double>(right);
     case TokenType::BANG:
         return !is_truthy(right);
     default:
@@ -40,47 +42,33 @@ Object Interpreter::visitBinary(const ast::Binary &expr) const
     switch (expr.oper.type)
     {
     case TokenType::MINUS:
-        if (std::holds_alternative<double>(right) && std::holds_alternative<double>(right))
-            return std::get<double>(left) - std::get<double>(right);
-        else
-            return std::monostate{};
+        check_number_operands(expr.oper, left, right);
+        return std::get<double>(left) - std::get<double>(right);
     case TokenType::SLASH:
-        if (std::holds_alternative<double>(right) && std::holds_alternative<double>(right))
-            return std::get<double>(left) / std::get<double>(right);
-        else
-            return std::monostate{};
+        check_number_operands(expr.oper, left, right);
+        return std::get<double>(left) / std::get<double>(right);
     case TokenType::STAR:
-        if (std::holds_alternative<double>(right) && std::holds_alternative<double>(right))
-            return std::get<double>(left) * std::get<double>(right);
-        else
-            return std::monostate{};
+        check_number_operands(expr.oper, left, right);
+        return std::get<double>(left) * std::get<double>(right);
     case TokenType::PLUS:
         if (std::holds_alternative<double>(right) && std::holds_alternative<double>(right))
             return std::get<double>(left) + std::get<double>(right);
         else if (std::holds_alternative<std::string>(right) && std::holds_alternative<std::string>(right))
             return std::get<std::string>(left) + std::get<std::string>(right);
         else
-            return std::monostate{};
+            throw RuntimeError(expr.oper, "Operands must be two numbers or two strings.");
     case TokenType::GREATER:
-        if (std::holds_alternative<double>(right) && std::holds_alternative<double>(right))
-            return std::get<double>(left) > std::get<double>(right);
-        else
-            return std::monostate{};
+        check_number_operands(expr.oper, left, right);
+        return std::get<double>(left) > std::get<double>(right);
     case TokenType::GREATER_EQUAL:
-        if (std::holds_alternative<double>(right) && std::holds_alternative<double>(right))
-            return std::get<double>(left) >= std::get<double>(right);
-        else
-            return std::monostate{};
+        check_number_operands(expr.oper, left, right);
+        return std::get<double>(left) >= std::get<double>(right);
     case TokenType::LESS:
-        if (std::holds_alternative<double>(right) && std::holds_alternative<double>(right))
-            return std::get<double>(left) < std::get<double>(right);
-        else
-            return std::monostate{};
+        check_number_operands(expr.oper, left, right);
+        return std::get<double>(left) < std::get<double>(right);
     case TokenType::LESS_EQUAL:
-        if (std::holds_alternative<double>(right) && std::holds_alternative<double>(right))
-            return std::get<double>(left) <= std::get<double>(right);
-        else
-            return std::monostate{};
+        check_number_operands(expr.oper, left, right);
+        return std::get<double>(left) <= std::get<double>(right);
     case TokenType::EQUAL_EQUAL:
         return is_equal(left, right);
     case TokenType::BANG_EQUAL:
@@ -104,6 +92,34 @@ bool Interpreter::is_truthy(const Object &object) const
     return true;
 }
 
-bool Interpreter::is_equal(const Object &left, const Object &right) const {
+bool Interpreter::is_equal(const Object &left, const Object &right) const
+{
     return left == right;
+}
+
+void Interpreter::check_number_operand(const Token &oper, const Object &operand) const
+{
+    if (std::holds_alternative<double>(operand))
+        return;
+    throw RuntimeError(oper, "Operand must be a number.");
+}
+
+void Interpreter::check_number_operands(const Token &oper, const Object &left, const Object &right) const
+{
+    if (std::holds_alternative<double>(left) && std::holds_alternative<double>(right))
+        return;
+    throw RuntimeError(oper, "Operand must be a number.");
+}
+
+void Interpreter::interpret(const ast::Expr &expression) const
+{
+    try
+    {
+        Object value = evaluate(expression);
+        std::cout << object_to_string(value) << "\n";
+    }
+    catch (RuntimeError &error)
+    {
+        Lox::runtime_error(error);
+    }
 }
