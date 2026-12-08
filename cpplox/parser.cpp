@@ -1,6 +1,7 @@
 #include "parser.h"
 
 #include "lox.h"
+#include <memory>
 
 using namespace TokenTypeNS;
 
@@ -91,6 +92,9 @@ std::unique_ptr<ast::Expr> Parser::primary()
     {
         return std::make_unique<ast::Literal>(std::make_unique<Object>(previous().literal));
     }
+
+    if(match({TokenType::IDENTIFIER}))
+        return std::make_unique<ast::Variable>(std::make_unique<Token>(previous()));
 
     if (match({TokenType::LEFT_PAREN}))
     {
@@ -190,27 +194,54 @@ std::vector<std::unique_ptr<ast::Stmt>> Parser::parse()
 
     while (!is_at_end())
     {
-        statements.push_back(statement());
+        statements.push_back(declaration());
     }
 
     return statements;
 }
 
+std::unique_ptr<ast::Stmt> Parser::declaration()
+{
+    try {
+        if (match({TokenType::VAR}))
+            return var_declaration();
+        return statement();
+    }
+    catch(ParseError) {
+        synchronize();
+        return nullptr;
+    }
+}
+
+std::unique_ptr<ast::Stmt> Parser::var_declaration()
+{
+    Token name = consume(TokenType::IDENTIFIER, "Expect variable name.");
+
+    std::unique_ptr<ast::Expr> initializer = nullptr;
+    if(match({TokenType::EQUAL})) {
+        initializer = expression();
+    }
+
+    consume(TokenType::SEMICOLON, "Expect ';' after variable declaration.");
+    return std::make_unique<ast::Var>(ast::Var(std::make_unique<Token>(name), std::move(initializer)));
+}
+
 std::unique_ptr<ast::Stmt> Parser::statement()
 {
     if (match({TokenType::PRINT}))
-        return printStatement();
-    return expressionStatement();
+        return print_statement();
+    return expression_statement();
 }
 
-std::unique_ptr<ast::Stmt> Parser::printStatement()
+std::unique_ptr<ast::Stmt> Parser::print_statement()
 {
     auto value = expression();
     consume(TokenType::SEMICOLON, "Expect ';' after value.");
     return std::make_unique<ast::Print>(ast::Print(std::move(value)));
 }
 
-std::unique_ptr<ast::Stmt> Parser::expressionStatement() {
+std::unique_ptr<ast::Stmt> Parser::expression_statement()
+{
     auto expr = expression();
     consume(TokenType::SEMICOLON, "Expect ';' after expression.");
     return std::make_unique<ast::Expression>(ast::Expression(std::move(expr)));

@@ -10,16 +10,18 @@ namespace ast {
 
 struct Expression;
 struct Print;
+struct Var;
 
 struct StmtVisitor {
 	virtual ~StmtVisitor() = default;
-	virtual Object visitExpressionStmt(const Expression& e) const = 0;
-	virtual Object visitPrintStmt(const Print& e) const = 0;
+	virtual Object visitExpressionStmt(const Expression& e) = 0;
+	virtual Object visitPrintStmt(const Print& e) = 0;
+	virtual Object visitVarStmt(const Var& e) = 0;
 };
 
 struct Stmt {
 	virtual ~Stmt() = default;
-	virtual Object accept(const StmtVisitor& v) const = 0;
+	virtual Object accept(StmtVisitor& v) const = 0;
 };
 
 struct Expression : Stmt {
@@ -27,7 +29,7 @@ struct Expression : Stmt {
 		: expression(std::move(expression)) {}
 
 	std::unique_ptr<Expr> expression;
-	Object accept(const StmtVisitor& v) const override { return v.visitExpressionStmt(*this); }
+	Object accept(StmtVisitor& v) const override { return v.visitExpressionStmt(*this); }
 };
 
 struct Print : Stmt {
@@ -35,7 +37,16 @@ struct Print : Stmt {
 		: expression(std::move(expression)) {}
 
 	std::unique_ptr<Expr> expression;
-	Object accept(const StmtVisitor& v) const override { return v.visitPrintStmt(*this); }
+	Object accept(StmtVisitor& v) const override { return v.visitPrintStmt(*this); }
+};
+
+struct Var : Stmt {
+	Var(std::unique_ptr<Token> name, std::unique_ptr<Expr> initializer) 
+		: name(std::move(name)), initializer(std::move(initializer)) {}
+
+	std::unique_ptr<Token> name;
+	std::unique_ptr<Expr> initializer;
+	Object accept(StmtVisitor& v) const override { return v.visitVarStmt(*this); }
 };
 
 }

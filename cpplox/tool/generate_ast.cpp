@@ -3,11 +3,12 @@
 #include <fstream>
 #include <sstream>
 #include <format>
+#include <string>
 
-std::vector<std::string> split(std::string &word, char delim)
+std::vector<std::string> split(std::string word, char delim)
 {
     std::vector<std::string> parts;
-    std::istringstream in(word);
+    std::istringstream in((std::string(word)));
     std::string item;
 
     while (std::getline(in, item, delim))
@@ -28,19 +29,19 @@ std::string trim(const std::string &s)
     return s.substr(start, end - start + 1);
 }
 
-void define_visitor(std::ofstream &writer_h, std::string basename, std::vector<std::string> types)
+void define_visitor(std::ofstream &writer_h, std::string basename, std::vector<std::string> types, bool constant = true)
 {
     writer_h << std::format("struct {}Visitor {{\n", basename);
     writer_h << std::format("\tvirtual ~{}Visitor() = default;\n", basename);
-    for (std::string type : types)
+    for (auto type : types)
     {
         std::string class_name = trim(split(type, ':')[0]);
-        writer_h << std::format("\tvirtual Object visit{0}{1}(const {0}& e) const = 0;\n", class_name, basename);
+        writer_h << std::format("\tvirtual Object visit{0}{1}(const {0}& e) {2}= 0;\n", class_name, basename, constant ? "const " : "");
     }
     writer_h << "};\n\n";
 }
 
-void display_field(std::ofstream &writer_h, std::string &field, std::string &basename)
+void display_field(std::ofstream &writer_h, std::string &field)
 {
     field = trim(field);
     auto field_type_name = split(field, ' ');
@@ -50,7 +51,7 @@ void display_field(std::ofstream &writer_h, std::string &field, std::string &bas
     writer_h << field_type_name[1];
 }
 
-void define_type(std::ofstream &writer_h, std::string basename, std::string classname, std::string field_list)
+void define_type(std::ofstream &writer_h, std::string basename, std::string classname, std::string field_list, bool constant=true)
 {
     writer_h << std::format("struct {} : {} {{\n", classname, basename);
 
@@ -59,7 +60,7 @@ void define_type(std::ofstream &writer_h, std::string basename, std::string clas
     for (auto field : split(field_list, ','))
     {
         writer_h << delim;
-        display_field(writer_h, field, basename);
+        display_field(writer_h, field);
         delim = ", ";
     }
 
@@ -79,15 +80,15 @@ void define_type(std::ofstream &writer_h, std::string basename, std::string clas
     for (auto field : split(field_list, ','))
     {
         writer_h << "\t";
-        display_field(writer_h, field, basename);
+        display_field(writer_h, field);
         writer_h << ";\n";
     }
-
-    writer_h << std::format("\tObject accept(const {0}Visitor& v) const override {{ return v.visit{1}{0}(*this); }}\n", basename, classname);
+    writer_h << std::format("\tObject accept({2}{0}Visitor& v) const override {{ return v.visit{1}{0}(*this); }}\n", basename, classname, constant ? "const " : "");
+    
     writer_h << "};\n";
 }
 
-void define_ast(std::string output_dir, std::string basename, std::vector<std::string> types, std::vector<std::string> includes = {})
+void define_ast(std::string output_dir, std::string basename, std::vector<std::string> types, std::vector<std::string> includes = {}, bool constant = true)
 {
     std::string path_h = std::format("{}/{}.h", output_dir, basename);
     std::ofstream writer_h(path_h);
@@ -106,25 +107,25 @@ void define_ast(std::string output_dir, std::string basename, std::vector<std::s
 
     writer_h << "namespace ast {\n\n";
 
-    for (std::string type : types)
+    for (auto type : types)
     {
         std::string class_name = trim(split(type, ':')[0]);
         writer_h << std::format("struct {};\n", class_name);
     }
     writer_h << "\n";
 
-    define_visitor(writer_h, basename, types);
+    define_visitor(writer_h, basename, types, constant);
 
     writer_h << std::format("struct {} {{\n", basename);
     writer_h << std::format("\tvirtual ~{}() = default;\n", basename);
-    writer_h << std::format("\tvirtual Object accept(const {}Visitor& v) const = 0;\n", basename);
+    writer_h << std::format("\tvirtual Object accept({}{}Visitor& v) const = 0;\n", constant ? "const ": "", basename);
     writer_h << "};\n\n";
 
-    for (std::string type : types)
+    for (auto type : types)
     {
         std::string class_name = trim(split(type, ':')[0]);
         std::string field_list = trim(split(type, ':')[1]);
-        define_type(writer_h, basename, class_name, field_list);
+        define_type(writer_h, basename, class_name, field_list, constant);
         writer_h << "\n";
     }
 
@@ -140,6 +141,6 @@ int main(int argc, char *argv[])
     }
     std::string output_dir = argv[1];
 
-    define_ast(output_dir, "Expr", {"Binary : Expr left, Token oper, Expr right", "Grouping: Expr expression", "Literal: Object value", "Unary: Token oper, Expr right"});
-    define_ast(output_dir, "Stmt", {"Expression : Expr expression", "Print : Expr expression"}, {"Expr"});
+    define_ast(output_dir, "Expr", {"Binary : Expr left, Token oper, Expr right", "Grouping: Expr expression", "Literal: Object value", "Unary: Token oper, Expr right", "Variable : Token name"});
+    define_ast(output_dir, "Stmt", {"Expression : Expr expression", "Print : Expr expression", "Var : Token name, Expr initializer"}, {"Expr"}, false);
 }

@@ -1,5 +1,5 @@
 CXX      = g++-15
-CXXFLAGS = -std=c++20 -Wall -Wextra -g
+CXXFLAGS = -std=c++23 -Wall -Wextra -g
 
 MAINS       = main.cpp
 SHARED      = $(filter-out $(MAINS), $(wildcard *.cpp))

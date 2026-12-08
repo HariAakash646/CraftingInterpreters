@@ -10,6 +10,7 @@ struct Binary;
 struct Grouping;
 struct Literal;
 struct Unary;
+struct Variable;
 
 struct ExprVisitor {
 	virtual ~ExprVisitor() = default;
@@ -17,6 +18,7 @@ struct ExprVisitor {
 	virtual Object visitGroupingExpr(const Grouping& e) const = 0;
 	virtual Object visitLiteralExpr(const Literal& e) const = 0;
 	virtual Object visitUnaryExpr(const Unary& e) const = 0;
+	virtual Object visitVariableExpr(const Variable& e) const = 0;
 };
 
 struct Expr {
@@ -57,6 +59,14 @@ struct Unary : Expr {
 	std::unique_ptr<Token> oper;
 	std::unique_ptr<Expr> right;
 	Object accept(const ExprVisitor& v) const override { return v.visitUnaryExpr(*this); }
+};
+
+struct Variable : Expr {
+	Variable(std::unique_ptr<Token> name) 
+		: name(std::move(name)) {}
+
+	std::unique_ptr<Token> name;
+	Object accept(const ExprVisitor& v) const override { return v.visitVariableExpr(*this); }
 };
 
 }

@@ -34,7 +34,8 @@ private:
     Token peek();
     Token previous();
 
-    struct ParseError : std::runtime_error {
+    struct ParseError : std::runtime_error
+    {
         ParseError() : std::runtime_error("") {}
     };
 
@@ -42,8 +43,10 @@ private:
     ParseError error(Token token, std::string message);
     void synchronize();
 
-    std::unique_ptr<ast::Stmt> statement();
-    std::unique_ptr<ast::Stmt> printStatement();
-    std::unique_ptr<ast::Stmt> expressionStatement();
+    std::unique_ptr<ast::Stmt> declaration();
+    std::unique_ptr<ast::Stmt> var_declaration();
 
+    std::unique_ptr<ast::Stmt> statement();
+    std::unique_ptr<ast::Stmt> print_statement();
+    std::unique_ptr<ast::Stmt> expression_statement();
 };

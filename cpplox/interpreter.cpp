@@ -1,7 +1,6 @@
 #include "interpreter.h"
 
 #include "lox.h"
-#include "runtime_error.h"
 
 #include <variant>
 #include <iostream>
@@ -78,6 +77,11 @@ Object Interpreter::visitBinaryExpr(const ast::Binary &expr) const
     }
 }
 
+Object Interpreter::visitVariableExpr(const ast::Variable &expr) const
+{
+    return environment.get(*expr.name);
+}
+
 Object Interpreter::evaluate(const ast::Expr &expr) const
 {
     return expr.accept(*this);
@@ -111,7 +115,7 @@ void Interpreter::check_number_operands(const Token &oper, const Object &left, c
     throw RuntimeError(oper, "Operand must be a number.");
 }
 
-void Interpreter::interpret(const std::vector<std::unique_ptr<ast::Stmt>> &statements) const
+void Interpreter::interpret(const std::vector<std::unique_ptr<ast::Stmt>> &statements)
 {
     try
     {
@@ -126,19 +130,32 @@ void Interpreter::interpret(const std::vector<std::unique_ptr<ast::Stmt>> &state
     }
 }
 
-Object Interpreter::visitExpressionStmt(const ast::Expression &stmt) const
+Object Interpreter::visitExpressionStmt(const ast::Expression &stmt)
 {
     evaluate(*stmt.expression);
     return std::monostate{};
 }
 
-Object Interpreter::visitPrintStmt(const ast::Print &stmt) const
+Object Interpreter::visitPrintStmt(const ast::Print &stmt)
 {
     Object value = evaluate(*stmt.expression);
     std::cout << object_to_string(value) << "\n";
     return std::monostate{};
 }
 
-void Interpreter::execute(const std::unique_ptr<ast::Stmt> &stmt) const {
+Object Interpreter::visitVarStmt(const ast::Var &stmt)
+{
+    Object value = std::monostate{};
+    
+    if(stmt.initializer != nullptr) {
+        value = evaluate(*stmt.initializer);
+    }
+
+    environment.define(stmt.name->lexeme, value);
+    return std::monostate{};
+}
+
+void Interpreter::execute(const std::unique_ptr<ast::Stmt> &stmt) {
     stmt->accept(*this);
 }
+

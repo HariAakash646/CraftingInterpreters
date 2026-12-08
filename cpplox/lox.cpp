@@ -2,7 +2,6 @@
 
 #include "scanner.h"
 #include "parser.h"
-#include "interpreter.h"
 
 #include <ios>
 #include <iostream>
@@ -54,7 +53,7 @@ namespace Lox
         if (had_error)
             return;
 
-        interpreter.interpret(statements);
+        interpreter.interpret(std::move(statements));
     }
 
     void run_file(std::string path)
