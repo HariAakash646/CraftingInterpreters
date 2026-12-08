@@ -6,6 +6,7 @@
 
 namespace ast {
 
+struct Assign;
 struct Binary;
 struct Grouping;
 struct Literal;
@@ -14,16 +15,26 @@ struct Variable;
 
 struct ExprVisitor {
 	virtual ~ExprVisitor() = default;
-	virtual Object visitBinaryExpr(const Binary& e) const = 0;
-	virtual Object visitGroupingExpr(const Grouping& e) const = 0;
-	virtual Object visitLiteralExpr(const Literal& e) const = 0;
-	virtual Object visitUnaryExpr(const Unary& e) const = 0;
-	virtual Object visitVariableExpr(const Variable& e) const = 0;
+	virtual Object visitAssignExpr(const Assign& e) = 0;
+	virtual Object visitBinaryExpr(const Binary& e) = 0;
+	virtual Object visitGroupingExpr(const Grouping& e) = 0;
+	virtual Object visitLiteralExpr(const Literal& e) = 0;
+	virtual Object visitUnaryExpr(const Unary& e) = 0;
+	virtual Object visitVariableExpr(const Variable& e) = 0;
 };
 
 struct Expr {
 	virtual ~Expr() = default;
-	virtual Object accept(const ExprVisitor& v) const = 0;
+	virtual Object accept(ExprVisitor& v) const = 0;
+};
+
+struct Assign : Expr {
+	Assign(std::unique_ptr<Token> name, std::unique_ptr<Expr> value) 
+		: name(std::move(name)), value(std::move(value)) {}
+
+	std::unique_ptr<Token> name;
+	std::unique_ptr<Expr> value;
+	Object accept(ExprVisitor& v) const override { return v.visitAssignExpr(*this); }
 };
 
 struct Binary : Expr {
@@ -33,7 +44,7 @@ struct Binary : Expr {
 	std::unique_ptr<Expr> left;
 	std::unique_ptr<Token> oper;
 	std::unique_ptr<Expr> right;
-	Object accept(const ExprVisitor& v) const override { return v.visitBinaryExpr(*this); }
+	Object accept(ExprVisitor& v) const override { return v.visitBinaryExpr(*this); }
 };
 
 struct Grouping : Expr {
@@ -41,7 +52,7 @@ struct Grouping : Expr {
 		: expression(std::move(expression)) {}
 
 	std::unique_ptr<Expr> expression;
-	Object accept(const ExprVisitor& v) const override { return v.visitGroupingExpr(*this); }
+	Object accept(ExprVisitor& v) const override { return v.visitGroupingExpr(*this); }
 };
 
 struct Literal : Expr {
@@ -49,7 +60,7 @@ struct Literal : Expr {
 		: value(std::move(value)) {}
 
 	std::unique_ptr<Object> value;
-	Object accept(const ExprVisitor& v) const override { return v.visitLiteralExpr(*this); }
+	Object accept(ExprVisitor& v) const override { return v.visitLiteralExpr(*this); }
 };
 
 struct Unary : Expr {
@@ -58,7 +69,7 @@ struct Unary : Expr {
 
 	std::unique_ptr<Token> oper;
 	std::unique_ptr<Expr> right;
-	Object accept(const ExprVisitor& v) const override { return v.visitUnaryExpr(*this); }
+	Object accept(ExprVisitor& v) const override { return v.visitUnaryExpr(*this); }
 };
 
 struct Variable : Expr {
@@ -66,7 +77,7 @@ struct Variable : Expr {
 		: name(std::move(name)) {}
 
 	std::unique_ptr<Token> name;
-	Object accept(const ExprVisitor& v) const override { return v.visitVariableExpr(*this); }
+	Object accept(ExprVisitor& v) const override { return v.visitVariableExpr(*this); }
 };
 
 }

@@ -18,3 +18,13 @@ Object Environment::get(const Token &name) const
 
     throw RuntimeError(name, std::format("Undefined variable '{}'.", name.lexeme));
 }
+
+void Environment::assign(const Token &name, const Object &value)
+{
+    if(values.contains(name.lexeme)) {
+        values[name.lexeme] = value;
+        return;
+    }
+
+    throw RuntimeError(name, std::format("Undefined variable '{}'.", name.lexeme));
+}

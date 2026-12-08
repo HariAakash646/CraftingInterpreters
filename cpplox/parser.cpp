@@ -9,7 +9,23 @@ Parser::Parser(std::vector<Token> tokens) : tokens(tokens) {}
 
 std::unique_ptr<ast::Expr> Parser::expression()
 {
-    return equality();
+    return assignment();
+}
+
+std::unique_ptr<ast::Expr> Parser::assignment()
+{
+    auto expr = equality();
+    
+    if(match({TokenType::EQUAL})) {
+        Token equals = previous();
+        auto value = assignment();
+
+        if(auto* var_expr = dynamic_cast<ast::Variable*>(expr.get())) {
+            return std::make_unique<ast::Assign>(ast::Assign(std::move(var_expr->name), std::move(value)));
+        }
+        error(equals, "Invalid assignment type.");
+    }
+    return expr;
 }
 
 std::unique_ptr<ast::Expr> Parser::equality()

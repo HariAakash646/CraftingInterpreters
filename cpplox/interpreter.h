@@ -12,12 +12,13 @@ class Interpreter : ast::ExprVisitor, ast::StmtVisitor
 {
 public:
 
-    Object visitLiteralExpr(const ast::Literal &expr) const override;
-    Object visitGroupingExpr(const ast::Grouping &expr) const override;
-    Object visitUnaryExpr(const ast::Unary &expr) const override;
-    Object visitBinaryExpr(const ast::Binary &expr) const override;
+    Object visitLiteralExpr(const ast::Literal &expr) override;
+    Object visitGroupingExpr(const ast::Grouping &expr) override;
+    Object visitUnaryExpr(const ast::Unary &expr) override;
+    Object visitBinaryExpr(const ast::Binary &expr) override;
 
-    Object visitVariableExpr(const ast::Variable &expr) const override;
+    Object visitVariableExpr(const ast::Variable &expr) override;
+    Object visitAssignExpr(const ast::Assign &expr) override;
 
     Object visitExpressionStmt(const ast::Expression &stmt) override;
     Object visitPrintStmt(const ast::Print &stmt) override;
@@ -29,7 +30,7 @@ public:
 private:
     Environment environment;
 
-    Object evaluate(const ast::Expr &expr) const;
+    Object evaluate(const ast::Expr &expr);
     bool is_truthy(const Object &object) const;
     bool is_equal(const Object &left, const Object &right) const;
 

@@ -7,17 +7,17 @@
 
 using namespace TokenTypeNS;
 
-Object Interpreter::visitLiteralExpr(const ast::Literal &expr) const
+Object Interpreter::visitLiteralExpr(const ast::Literal &expr)
 {
     return *expr.value;
 }
 
-Object Interpreter::visitGroupingExpr(const ast::Grouping &expr) const
+Object Interpreter::visitGroupingExpr(const ast::Grouping &expr)
 {
     return evaluate(*expr.expression);
 }
 
-Object Interpreter::visitUnaryExpr(const ast::Unary &expr) const
+Object Interpreter::visitUnaryExpr(const ast::Unary &expr)
 {
     Object right = evaluate(*expr.right);
 
@@ -33,7 +33,7 @@ Object Interpreter::visitUnaryExpr(const ast::Unary &expr) const
     }
 }
 
-Object Interpreter::visitBinaryExpr(const ast::Binary &expr) const
+Object Interpreter::visitBinaryExpr(const ast::Binary &expr)
 {
     Object left = evaluate(*expr.left);
     Object right = evaluate(*expr.right);
@@ -77,12 +77,19 @@ Object Interpreter::visitBinaryExpr(const ast::Binary &expr) const
     }
 }
 
-Object Interpreter::visitVariableExpr(const ast::Variable &expr) const
+Object Interpreter::visitVariableExpr(const ast::Variable &expr)
 {
     return environment.get(*expr.name);
 }
 
-Object Interpreter::evaluate(const ast::Expr &expr) const
+Object Interpreter::visitAssignExpr(const ast::Assign &expr)
+{
+    auto value = evaluate(*expr.value);
+    environment.assign(*expr.name, value);
+    return Object();
+}
+
+Object Interpreter::evaluate(const ast::Expr &expr)
 {
     return expr.accept(*this);
 }

@@ -4,17 +4,17 @@
 // #include <memory>
 // #include <iostream>
 
-Object AstPrinter::visitBinaryExpr(const ast::Binary &expr) const
+Object AstPrinter::visitBinaryExpr(const ast::Binary &expr)
 {
     return parenthesize(expr.oper->lexeme, expr.left, expr.right);
 }
 
-Object AstPrinter::visitGroupingExpr(const ast::Grouping &expr) const
+Object AstPrinter::visitGroupingExpr(const ast::Grouping &expr)
 {
     return parenthesize("group", expr.expression);
 }
 
-Object AstPrinter::visitLiteralExpr(const ast::Literal &expr) const
+Object AstPrinter::visitLiteralExpr(const ast::Literal &expr)
 {
     if (std::holds_alternative<std::monostate>(*expr.value))
     {
@@ -23,13 +23,13 @@ Object AstPrinter::visitLiteralExpr(const ast::Literal &expr) const
     return *expr.value;
 }
 
-Object AstPrinter::visitUnaryExpr(const ast::Unary &expr) const
+Object AstPrinter::visitUnaryExpr(const ast::Unary &expr)
 {
     return parenthesize(expr.oper->lexeme, expr.right);
 }
 
 template <typename... Exprs>
-std::string AstPrinter::parenthesize(std::string name, Exprs &...exprs) const
+std::string AstPrinter::parenthesize(std::string name, Exprs &...exprs)
 {
     std::string build = "(" + name;
     ([&](const auto &expr)

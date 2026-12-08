@@ -19,6 +19,7 @@ private:
     int current = 0;
 
     std::unique_ptr<ast::Expr> expression();
+    std::unique_ptr<ast::Expr> assignment();
     std::unique_ptr<ast::Expr> equality();
     std::unique_ptr<ast::Expr> comparison();
     std::unique_ptr<ast::Expr> term();

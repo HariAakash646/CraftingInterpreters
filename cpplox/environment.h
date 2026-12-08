@@ -12,6 +12,8 @@ public:
 
     Object get(const Token &name) const;
 
+    void assign(const Token &name, const Object &value);
+
 private:
     std::unordered_map<std::string, Object> values;
 };
