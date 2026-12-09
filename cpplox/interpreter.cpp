@@ -4,6 +4,7 @@
 
 #include <variant>
 #include <iostream>
+#include <ranges>
 
 using namespace TokenTypeNS;
 
@@ -89,9 +90,27 @@ Object Interpreter::visitAssignExpr(const ast::Assign &expr)
     return std::monostate{};
 }
 
+Object Interpreter::visitLogicalExpr(const ast::Logical &expr)
+{
+    auto left = evaluate(*expr.left);
+    if (expr.oper->type == TokenType::OR)
+    {
+        if (is_truthy(left))
+            return left;
+    }
+    else
+    {
+        if (!is_truthy(left))
+            return left;
+    }
+    return evaluate(*expr.right);
+}
+
 Object Interpreter::visitBlockStmt(const ast::Block &stmt)
-{   
-    execute_block(std::move(*stmt.statements));
+{
+    auto stmts = *stmt.statements | std::views::transform([](const auto &p)
+                                                          { return p.get(); });
+    execute_block(std::vector<ast::Stmt*>(stmts.begin(), stmts.end()));
     return std::monostate{};
 }
 
@@ -134,7 +153,7 @@ void Interpreter::interpret(const std::vector<std::unique_ptr<ast::Stmt>> &state
     {
         for (auto &statement : statements)
         {
-            execute(statement);
+            execute(*statement);
         }
     }
     catch (RuntimeError &error)
@@ -149,6 +168,28 @@ Object Interpreter::visitExpressionStmt(const ast::Expression &stmt)
     return std::monostate{};
 }
 
+Object Interpreter::visitIfStmt(const ast::If &stmt)
+{
+    if (is_truthy(evaluate(*stmt.condition)))
+    {
+        execute(*stmt.then_branch);
+    }
+    else
+    {
+        execute(*stmt.else_branch);
+    }
+    return std::monostate{};
+}
+
+Object Interpreter::visitWhileStmt(const ast::While &stmt)
+{
+    while (is_truthy(evaluate(*stmt.condition)))
+    {
+        execute(*stmt.body);
+    }
+    return std::monostate{};
+}
+
 Object Interpreter::visitPrintStmt(const ast::Print &stmt)
 {
     Object value = evaluate(*stmt.expression);
@@ -159,8 +200,9 @@ Object Interpreter::visitPrintStmt(const ast::Print &stmt)
 Object Interpreter::visitVarStmt(const ast::Var &stmt)
 {
     Object value = std::monostate{};
-    
-    if(stmt.initializer != nullptr) {
+
+    if (stmt.initializer != nullptr)
+    {
         value = evaluate(*stmt.initializer);
     }
 
@@ -168,21 +210,25 @@ Object Interpreter::visitVarStmt(const ast::Var &stmt)
     return std::monostate{};
 }
 
-void Interpreter::execute(const std::unique_ptr<ast::Stmt> &stmt) {
-    stmt->accept(*this);
+void Interpreter::execute(const ast::Stmt &stmt)
+{
+    stmt.accept(*this);
 }
 
-void Interpreter::execute_block(const std::vector<std::unique_ptr<ast::Stmt>> statements)
+void Interpreter::execute_block(const std::vector<ast::Stmt *> statements)
 {
     Environment parent_environment = environment;
-    try {
+    try
+    {
         environment = Environment(&parent_environment);
 
-        for(auto &statement : statements) {
-            execute(std::move(statement));
+        for (auto &statement : statements)
+        {
+            execute(*statement);
         }
-    } 
-    catch (RuntimeError &error) {
+    }
+    catch (RuntimeError &error)
+    {
         environment = parent_environment;
         throw error;
     }

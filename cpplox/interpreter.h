@@ -19,9 +19,13 @@ public:
     Object visitVariableExpr(const ast::Variable &expr) override;
     Object visitAssignExpr(const ast::Assign &expr) override;
 
+    Object visitLogicalExpr(const ast::Logical &expr) override;
+
     Object visitBlockStmt(const ast::Block &stmt) override;
 
     Object visitExpressionStmt(const ast::Expression &stmt) override;
+    Object visitIfStmt(const ast::If &stmt) override;
+    Object visitWhileStmt(const ast::While &stmt) override;
     Object visitPrintStmt(const ast::Print &stmt) override;
 
     Object visitVarStmt(const ast::Var &stmt) override;
@@ -38,9 +42,9 @@ private:
     void check_number_operand(const Token &oper, const Object &operand) const;
     void check_number_operands(const Token &oper, const Object &left, const Object &right) const;
 
-    void execute(const std::unique_ptr<ast::Stmt> &stmt);
+    void execute(const ast::Stmt &stmt);
 
-    void execute_block(const std::vector<std::unique_ptr<ast::Stmt>> statements);
+    void execute_block(const std::vector<ast::Stmt *> statements);
 };
 
 struct RuntimeError : std::runtime_error

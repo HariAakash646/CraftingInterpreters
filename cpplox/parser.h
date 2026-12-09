@@ -20,6 +20,8 @@ private:
 
     std::unique_ptr<ast::Expr> expression();
     std::unique_ptr<ast::Expr> assignment();
+    std::unique_ptr<ast::Expr> or_expr();
+    std::unique_ptr<ast::Expr> and_expr();
     std::unique_ptr<ast::Expr> equality();
     std::unique_ptr<ast::Expr> comparison();
     std::unique_ptr<ast::Expr> term();
@@ -49,6 +51,8 @@ private:
     std::unique_ptr<ast::Stmt> var_declaration();
 
     std::unique_ptr<ast::Stmt> statement();
+    std::unique_ptr<ast::Stmt> if_statement();
+    std::unique_ptr<ast::Stmt> while_statement();
     std::unique_ptr<ast::Stmt> print_statement();
     std::unique_ptr<ast::Stmt> expression_statement();
 };

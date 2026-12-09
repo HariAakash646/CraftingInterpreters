@@ -15,16 +15,44 @@ std::unique_ptr<ast::Expr> Parser::expression()
 
 std::unique_ptr<ast::Expr> Parser::assignment()
 {
-    auto expr = equality();
-    
-    if(match({TokenType::EQUAL})) {
+    auto expr = or_expr();
+
+    if (match({TokenType::EQUAL}))
+    {
         Token equals = previous();
         auto value = assignment();
 
-        if(auto* var_expr = dynamic_cast<ast::Variable*>(expr.get())) {
+        if (auto *var_expr = dynamic_cast<ast::Variable *>(expr.get()))
+        {
             return std::make_unique<ast::Assign>(ast::Assign(std::move(var_expr->name), std::move(value)));
         }
         error(equals, "Invalid assignment type.");
+    }
+    return expr;
+}
+
+std::unique_ptr<ast::Expr> Parser::or_expr()
+{
+    auto expr = and_expr();
+
+    while (match({TokenType::OR}))
+    {
+        auto oper = previous();
+        auto right = and_expr();
+        expr = std::make_unique<ast::Logical>(ast::Logical(std::move(expr), std::make_unique<Token>(oper), std::move(right)));
+    }
+    return expr;
+}
+
+std::unique_ptr<ast::Expr> Parser::and_expr()
+{
+    auto expr = equality();
+
+    while (match({TokenType::AND}))
+    {
+        auto oper = previous();
+        auto right = equality();
+        expr = std::make_unique<ast::Logical>(ast::Logical(std::move(expr), std::make_unique<Token>(oper), std::move(right)));
     }
     return expr;
 }
@@ -110,7 +138,7 @@ std::unique_ptr<ast::Expr> Parser::primary()
         return std::make_unique<ast::Literal>(std::make_unique<Object>(previous().literal));
     }
 
-    if(match({TokenType::IDENTIFIER}))
+    if (match({TokenType::IDENTIFIER}))
         return std::make_unique<ast::Variable>(std::make_unique<Token>(previous()));
 
     if (match({TokenType::LEFT_PAREN}))
@@ -232,12 +260,14 @@ std::vector<std::unique_ptr<ast::Stmt>> Parser::block()
 
 std::unique_ptr<ast::Stmt> Parser::declaration()
 {
-    try {
+    try
+    {
         if (match({TokenType::VAR}))
             return var_declaration();
         return statement();
     }
-    catch(ParseError) {
+    catch (ParseError)
+    {
         synchronize();
         return nullptr;
     }
@@ -248,7 +278,8 @@ std::unique_ptr<ast::Stmt> Parser::var_declaration()
     Token name = consume(TokenType::IDENTIFIER, "Expect variable name.");
 
     std::unique_ptr<ast::Expr> initializer = nullptr;
-    if(match({TokenType::EQUAL})) {
+    if (match({TokenType::EQUAL}))
+    {
         initializer = expression();
     }
 
@@ -258,11 +289,42 @@ std::unique_ptr<ast::Stmt> Parser::var_declaration()
 
 std::unique_ptr<ast::Stmt> Parser::statement()
 {
+    if (match({TokenType::IF}))
+        return if_statement();
+    if(match({TokenType::WHILE})) 
+        return while_statement();
     if (match({TokenType::PRINT}))
         return print_statement();
     if (match({TokenType::LEFT_BRACE}))
         return std::make_unique<ast::Block>(ast::Block(std::make_unique<std::vector<std::unique_ptr<ast::Stmt>>>(block())));
     return expression_statement();
+}
+
+std::unique_ptr<ast::Stmt> Parser::if_statement()
+{
+    consume(TokenType::LEFT_PAREN, "Expect '(' after 'if'.");
+    auto condition = expression();
+    consume(TokenType::RIGHT_PAREN, "Expect ')' after 'if'.");
+
+    auto then_branch = statement();
+    std::unique_ptr<ast::Stmt> else_branch = nullptr;
+
+    if (match({TokenType::ELSE}))
+    {
+        else_branch = statement();
+    }
+
+    return std::make_unique<ast::If>(ast::If(std::move(condition), std::move(then_branch), std::move(else_branch)));
+}
+
+std::unique_ptr<ast::Stmt> Parser::while_statement()
+{
+    consume(TokenType::LEFT_PAREN, "Expect '(' after 'while'.");
+    auto condition = expression();
+    consume(TokenType::RIGHT_PAREN, "Expect ')' after condition.");
+    auto body = statement();
+
+    return std::make_unique<ast::While>(ast::While(std::move(condition), std::move(body)));
 }
 
 std::unique_ptr<ast::Stmt> Parser::print_statement()

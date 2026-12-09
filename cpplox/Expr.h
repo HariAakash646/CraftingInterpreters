@@ -12,6 +12,7 @@ struct Assign;
 struct Binary;
 struct Grouping;
 struct Literal;
+struct Logical;
 struct Unary;
 struct Variable;
 
@@ -21,6 +22,7 @@ struct ExprVisitor {
 	virtual Object visitBinaryExpr(const Binary& e) = 0;
 	virtual Object visitGroupingExpr(const Grouping& e) = 0;
 	virtual Object visitLiteralExpr(const Literal& e) = 0;
+	virtual Object visitLogicalExpr(const Logical& e) = 0;
 	virtual Object visitUnaryExpr(const Unary& e) = 0;
 	virtual Object visitVariableExpr(const Variable& e) = 0;
 };
@@ -63,6 +65,16 @@ struct Literal : Expr {
 
 	std::unique_ptr<Object> value;
 	Object accept(ExprVisitor& v) const override { return v.visitLiteralExpr(*this); }
+};
+
+struct Logical : Expr {
+	Logical(std::unique_ptr<Expr> left, std::unique_ptr<Token> oper, std::unique_ptr<Expr> right) 
+		: left(std::move(left)), oper(std::move(oper)), right(std::move(right)) {}
+
+	std::unique_ptr<Expr> left;
+	std::unique_ptr<Token> oper;
+	std::unique_ptr<Expr> right;
+	Object accept(ExprVisitor& v) const override { return v.visitLogicalExpr(*this); }
 };
 
 struct Unary : Expr {

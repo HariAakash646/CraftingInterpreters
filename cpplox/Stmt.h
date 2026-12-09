@@ -12,15 +12,19 @@ namespace ast {
 
 struct Block;
 struct Expression;
+struct If;
 struct Print;
 struct Var;
+struct While;
 
 struct StmtVisitor {
 	virtual ~StmtVisitor() = default;
 	virtual Object visitBlockStmt(const Block& e) = 0;
 	virtual Object visitExpressionStmt(const Expression& e) = 0;
+	virtual Object visitIfStmt(const If& e) = 0;
 	virtual Object visitPrintStmt(const Print& e) = 0;
 	virtual Object visitVarStmt(const Var& e) = 0;
+	virtual Object visitWhileStmt(const While& e) = 0;
 };
 
 struct Stmt {
@@ -44,6 +48,16 @@ struct Expression : Stmt {
 	Object accept(StmtVisitor& v) const override { return v.visitExpressionStmt(*this); }
 };
 
+struct If : Stmt {
+	If(std::unique_ptr<Expr> condition, std::unique_ptr<Stmt> then_branch, std::unique_ptr<Stmt> else_branch) 
+		: condition(std::move(condition)), then_branch(std::move(then_branch)), else_branch(std::move(else_branch)) {}
+
+	std::unique_ptr<Expr> condition;
+	std::unique_ptr<Stmt> then_branch;
+	std::unique_ptr<Stmt> else_branch;
+	Object accept(StmtVisitor& v) const override { return v.visitIfStmt(*this); }
+};
+
 struct Print : Stmt {
 	Print(std::unique_ptr<Expr> expression) 
 		: expression(std::move(expression)) {}
@@ -59,6 +73,15 @@ struct Var : Stmt {
 	std::unique_ptr<Token> name;
 	std::unique_ptr<Expr> initializer;
 	Object accept(StmtVisitor& v) const override { return v.visitVarStmt(*this); }
+};
+
+struct While : Stmt {
+	While(std::unique_ptr<Expr> condition, std::unique_ptr<Stmt> body) 
+		: condition(std::move(condition)), body(std::move(body)) {}
+
+	std::unique_ptr<Expr> condition;
+	std::unique_ptr<Stmt> body;
+	Object accept(StmtVisitor& v) const override { return v.visitWhileStmt(*this); }
 };
 
 }
