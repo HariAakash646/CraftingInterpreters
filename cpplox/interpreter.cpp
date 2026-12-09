@@ -86,7 +86,13 @@ Object Interpreter::visitAssignExpr(const ast::Assign &expr)
 {
     auto value = evaluate(*expr.value);
     environment.assign(*expr.name, value);
-    return Object();
+    return std::monostate{};
+}
+
+Object Interpreter::visitBlockStmt(const ast::Block &stmt)
+{   
+    execute_block(std::move(*stmt.statements));
+    return std::monostate{};
 }
 
 Object Interpreter::evaluate(const ast::Expr &expr)
@@ -166,3 +172,19 @@ void Interpreter::execute(const std::unique_ptr<ast::Stmt> &stmt) {
     stmt->accept(*this);
 }
 
+void Interpreter::execute_block(const std::vector<std::unique_ptr<ast::Stmt>> statements)
+{
+    Environment parent_environment = environment;
+    try {
+        environment = Environment(&parent_environment);
+
+        for(auto &statement : statements) {
+            execute(std::move(statement));
+        }
+    } 
+    catch (RuntimeError &error) {
+        environment = parent_environment;
+        throw error;
+    }
+    environment = parent_environment;
+}

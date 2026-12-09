@@ -11,7 +11,6 @@
 class Interpreter : ast::ExprVisitor, ast::StmtVisitor
 {
 public:
-
     Object visitLiteralExpr(const ast::Literal &expr) override;
     Object visitGroupingExpr(const ast::Grouping &expr) override;
     Object visitUnaryExpr(const ast::Unary &expr) override;
@@ -20,10 +19,12 @@ public:
     Object visitVariableExpr(const ast::Variable &expr) override;
     Object visitAssignExpr(const ast::Assign &expr) override;
 
+    Object visitBlockStmt(const ast::Block &stmt) override;
+
     Object visitExpressionStmt(const ast::Expression &stmt) override;
     Object visitPrintStmt(const ast::Print &stmt) override;
 
-    Object visitVarStmt(const ast::Var & stmt) override;
+    Object visitVarStmt(const ast::Var &stmt) override;
 
     void interpret(const std::vector<std::unique_ptr<ast::Stmt>> &statements);
 
@@ -38,6 +39,8 @@ private:
     void check_number_operands(const Token &oper, const Object &left, const Object &right) const;
 
     void execute(const std::unique_ptr<ast::Stmt> &stmt);
+
+    void execute_block(const std::vector<std::unique_ptr<ast::Stmt>> statements);
 };
 
 struct RuntimeError : std::runtime_error

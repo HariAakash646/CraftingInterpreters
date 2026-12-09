@@ -5,7 +5,7 @@
 #include <format>
 #include <string>
 
-std::vector<std::string> split(std::string word, char delim)
+std::vector<std::string> split(std::string word, char delim, bool two_parts = false)
 {
     std::vector<std::string> parts;
     std::istringstream in((std::string(word)));
@@ -14,6 +14,13 @@ std::vector<std::string> split(std::string word, char delim)
     while (std::getline(in, item, delim))
     {
         parts.push_back(item);
+    }
+    if (two_parts)
+    {
+        for (std::size_t i = 2; i < parts.size(); i++)
+        {
+            parts[1] += ":" + parts[i];
+        }
     }
 
     return parts;
@@ -35,7 +42,7 @@ void define_visitor(std::ofstream &writer_h, std::string basename, std::vector<s
     writer_h << std::format("\tvirtual ~{}Visitor() = default;\n", basename);
     for (auto type : types)
     {
-        std::string class_name = trim(split(type, ':')[0]);
+        std::string class_name = trim(split(type, ':', true)[0]);
         writer_h << std::format("\tvirtual Object visit{0}{1}(const {0}& e) = 0;\n", class_name, basename);
     }
     writer_h << "};\n\n";
@@ -84,7 +91,7 @@ void define_type(std::ofstream &writer_h, std::string basename, std::string clas
         writer_h << ";\n";
     }
     writer_h << std::format("\tObject accept({0}Visitor& v) const override {{ return v.visit{1}{0}(*this); }}\n", basename, classname);
-    
+
     writer_h << "};\n";
 }
 
@@ -104,12 +111,13 @@ void define_ast(std::string output_dir, std::string basename, std::vector<std::s
         writer_h << "\n";
 
     writer_h << "#include <memory>\n\n";
+    writer_h << "#include <vector>\n\n";
 
     writer_h << "namespace ast {\n\n";
 
     for (auto type : types)
     {
-        std::string class_name = trim(split(type, ':')[0]);
+        std::string class_name = trim(split(type, ':', true)[0]);
         writer_h << std::format("struct {};\n", class_name);
     }
     writer_h << "\n";
@@ -123,8 +131,8 @@ void define_ast(std::string output_dir, std::string basename, std::vector<std::s
 
     for (auto type : types)
     {
-        std::string class_name = trim(split(type, ':')[0]);
-        std::string field_list = trim(split(type, ':')[1]);
+        std::string class_name = trim(split(type, ':', true)[0]);
+        std::string field_list = trim(split(type, ':', true)[1]);
         define_type(writer_h, basename, class_name, field_list);
         writer_h << "\n";
     }
@@ -142,5 +150,5 @@ int main(int argc, char *argv[])
     std::string output_dir = argv[1];
 
     define_ast(output_dir, "Expr", {"Assign : Token name, Expr value", "Binary : Expr left, Token oper, Expr right", "Grouping: Expr expression", "Literal: Object value", "Unary: Token oper, Expr right", "Variable : Token name"});
-    define_ast(output_dir, "Stmt", {"Expression : Expr expression", "Print : Expr expression", "Var : Token name, Expr initializer"}, {"Expr"});
+    define_ast(output_dir, "Stmt", {"Block : std::vector<std::unique_ptr<Stmt>> statements", "Expression : Expr expression", "Print : Expr expression", "Var : Token name, Expr initializer"}, {"Expr"});
 }

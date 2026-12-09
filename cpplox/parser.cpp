@@ -1,6 +1,7 @@
 #include "parser.h"
 
 #include "lox.h"
+#include "token_type.h"
 #include <memory>
 
 using namespace TokenTypeNS;
@@ -216,6 +217,19 @@ std::vector<std::unique_ptr<ast::Stmt>> Parser::parse()
     return statements;
 }
 
+std::vector<std::unique_ptr<ast::Stmt>> Parser::block()
+{
+    std::vector<std::unique_ptr<ast::Stmt>> statements;
+
+    while (!check(TokenType::RIGHT_BRACE) && !is_at_end())
+    {
+        statements.push_back(declaration());
+    }
+
+    consume(TokenType::RIGHT_BRACE, "Expect '}' after block.");
+    return statements;
+}
+
 std::unique_ptr<ast::Stmt> Parser::declaration()
 {
     try {
@@ -246,6 +260,8 @@ std::unique_ptr<ast::Stmt> Parser::statement()
 {
     if (match({TokenType::PRINT}))
         return print_statement();
+    if (match({TokenType::LEFT_BRACE}))
+        return std::make_unique<ast::Block>(ast::Block(std::make_unique<std::vector<std::unique_ptr<ast::Stmt>>>(block())));
     return expression_statement();
 }
 

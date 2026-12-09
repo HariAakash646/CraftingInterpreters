@@ -6,14 +6,18 @@
 
 #include <memory>
 
+#include <vector>
+
 namespace ast {
 
+struct Block;
 struct Expression;
 struct Print;
 struct Var;
 
 struct StmtVisitor {
 	virtual ~StmtVisitor() = default;
+	virtual Object visitBlockStmt(const Block& e) = 0;
 	virtual Object visitExpressionStmt(const Expression& e) = 0;
 	virtual Object visitPrintStmt(const Print& e) = 0;
 	virtual Object visitVarStmt(const Var& e) = 0;
@@ -22,6 +26,14 @@ struct StmtVisitor {
 struct Stmt {
 	virtual ~Stmt() = default;
 	virtual Object accept(StmtVisitor& v) const = 0;
+};
+
+struct Block : Stmt {
+	Block(std::unique_ptr<std::vector<std::unique_ptr<Stmt>>> statements) 
+		: statements(std::move(statements)) {}
+
+	std::unique_ptr<std::vector<std::unique_ptr<Stmt>>> statements;
+	Object accept(StmtVisitor& v) const override { return v.visitBlockStmt(*this); }
 };
 
 struct Expression : Stmt {

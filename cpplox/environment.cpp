@@ -16,13 +16,26 @@ Object Environment::get(const Token &name) const
         return values.at(name.lexeme);
     }
 
+    if (enclosing != nullptr)
+    {
+        // std::cout << "Not null enclosure " << level << std::endl;
+        return enclosing->get(name);
+    }
+
     throw RuntimeError(name, std::format("Undefined variable '{}'.", name.lexeme));
 }
 
 void Environment::assign(const Token &name, const Object &value)
 {
-    if(values.contains(name.lexeme)) {
+    if (values.contains(name.lexeme))
+    {
         values[name.lexeme] = value;
+        return;
+    }
+
+    if (enclosing != nullptr)
+    {
+        enclosing->assign(name, value);
         return;
     }
 

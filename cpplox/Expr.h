@@ -4,6 +4,8 @@
 
 #include <memory>
 
+#include <vector>
+
 namespace ast {
 
 struct Assign;

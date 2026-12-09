@@ -44,6 +44,7 @@ private:
     ParseError error(Token token, std::string message);
     void synchronize();
 
+    std::vector<std::unique_ptr<ast::Stmt>> block();
     std::unique_ptr<ast::Stmt> declaration();
     std::unique_ptr<ast::Stmt> var_declaration();
 
