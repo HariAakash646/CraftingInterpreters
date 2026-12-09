@@ -291,8 +291,10 @@ std::unique_ptr<ast::Stmt> Parser::statement()
 {
     if (match({TokenType::IF}))
         return if_statement();
-    if(match({TokenType::WHILE})) 
+    if (match({TokenType::WHILE}))
         return while_statement();
+    if (match({TokenType::FOR}))
+        return for_statement();
     if (match({TokenType::PRINT}))
         return print_statement();
     if (match({TokenType::LEFT_BRACE}))
@@ -325,6 +327,57 @@ std::unique_ptr<ast::Stmt> Parser::while_statement()
     auto body = statement();
 
     return std::make_unique<ast::While>(ast::While(std::move(condition), std::move(body)));
+}
+
+std::unique_ptr<ast::Stmt> Parser::for_statement()
+{
+    consume(TokenType::LEFT_PAREN, "Expect '(' after 'for'.");
+
+    std::unique_ptr<ast::Stmt> initializer;
+    if (match({TokenType::SEMICOLON}))
+        initializer = nullptr;
+    else if (match({TokenType::VAR}))
+        initializer = var_declaration();
+    else
+        initializer = expression_statement();
+
+    std::unique_ptr<ast::Expr> condition = nullptr;
+    if (!check(TokenType::SEMICOLON))
+    {
+        condition = expression();
+    }
+    consume(TokenType::SEMICOLON, "Expect ';' after loop condition.");
+
+    std::unique_ptr<ast::Expr> increment = nullptr;
+    if (!check(TokenType::RIGHT_PAREN))
+    {
+        increment = expression();
+    }
+    consume(TokenType::RIGHT_PAREN, "Expect ')' after for clauses.");
+
+    auto body = statement();
+
+    if (increment != nullptr)
+    {
+        std::vector<std::unique_ptr<ast::Stmt>> temp_vector;
+        temp_vector.push_back(std::move(body));
+        temp_vector.push_back(std::make_unique<ast::Expression>(ast::Expression(std::move(increment))));
+        body = std::make_unique<ast::Block>(ast::Block(std::make_unique<std::vector<std::unique_ptr<ast::Stmt>>>(std::move(temp_vector))));
+    }
+
+    if(condition == nullptr) {
+        condition = std::make_unique<ast::Literal>(ast::Literal(std::make_unique<Object>(true)));
+    }
+    body = std::make_unique<ast::While>(ast::While(std::move(condition), std::move(body)));
+
+    if(initializer != nullptr) {
+        std::vector<std::unique_ptr<ast::Stmt>> temp_vector;
+        temp_vector.push_back(std::move(initializer));
+        temp_vector.push_back(std::move(body));
+        body = std::make_unique<ast::Block>(ast::Block(std::make_unique<std::vector<std::unique_ptr<ast::Stmt>>>(std::move(temp_vector))));
+    }
+
+    return body;
 }
 
 std::unique_ptr<ast::Stmt> Parser::print_statement()

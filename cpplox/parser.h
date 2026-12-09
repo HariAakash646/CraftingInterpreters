@@ -53,6 +53,7 @@ private:
     std::unique_ptr<ast::Stmt> statement();
     std::unique_ptr<ast::Stmt> if_statement();
     std::unique_ptr<ast::Stmt> while_statement();
+    std::unique_ptr<ast::Stmt> for_statement();
     std::unique_ptr<ast::Stmt> print_statement();
     std::unique_ptr<ast::Stmt> expression_statement();
 };

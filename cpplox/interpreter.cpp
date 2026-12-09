@@ -174,7 +174,7 @@ Object Interpreter::visitIfStmt(const ast::If &stmt)
     {
         execute(*stmt.then_branch);
     }
-    else
+    else if(stmt.else_branch != nullptr)
     {
         execute(*stmt.else_branch);
     }
