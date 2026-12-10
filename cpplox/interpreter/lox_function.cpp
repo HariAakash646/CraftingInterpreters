@@ -1,5 +1,8 @@
 #include "lox_function.h"
 
+#include <ranges>
+#include <format>
+
 Object LoxFunction::call(Interpreter &interpreter, const std::vector<Object> &arguments)
 {
     Environment environment(interpreter.globals);

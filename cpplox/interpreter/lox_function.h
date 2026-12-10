@@ -2,8 +2,6 @@
 
 #include "lox_callable.h"
 
-#include <ranges>
-
 class LoxFunction : public LoxCallable
 {
 public:

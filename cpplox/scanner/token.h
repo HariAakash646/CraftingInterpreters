@@ -4,7 +4,6 @@
 #include "lox_types.h"
 
 #include <string>
-#include <variant>
 
 std::string object_to_string(const Object &object);
 
