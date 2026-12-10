@@ -2,12 +2,38 @@
 
 #include "lox.h"
 #include "runtime_error.h"
+#include "lox_callable.h"
 
 #include <variant>
 #include <iostream>
 #include <ranges>
+#include <memory>
+#include <chrono>
 
 using namespace TokenTypeNS;
+
+Interpreter::Interpreter() : environment(globals)
+{
+    struct clockFun : LoxCallable
+    {
+        Object call(Interpreter&, const std::vector<Object>&) override
+        {
+            return std::chrono::duration<double>(
+                       std::chrono::steady_clock::now().time_since_epoch())
+                .count();
+        }
+
+        std::size_t arity() override
+        {
+            return 0;
+        }
+
+        std::string to_string() override {
+            return "<native fn>";
+        }
+    };
+    globals.define("clock", std::shared_ptr<clockFun>(std::make_shared<clockFun>(clockFun())));
+}
 
 Object Interpreter::visitLiteralExpr(const ast::Literal &expr)
 {
@@ -107,11 +133,36 @@ Object Interpreter::visitLogicalExpr(const ast::Logical &expr)
     return evaluate(*expr.right);
 }
 
+Object Interpreter::visitCallExpr(const ast::Call &expr)
+{
+    auto callee = evaluate(*expr.callee);
+
+    std::vector<Object> arguments;
+    for (auto &argument : *expr.arguments)
+    {
+        arguments.push_back(evaluate(*argument));
+    }
+
+    if (!std::holds_alternative<std::shared_ptr<LoxCallable>>(callee))
+    {
+        throw RuntimeError(*expr.paren, "Can only call functions and classes.");
+    }
+
+    auto function = std::get<std::shared_ptr<LoxCallable>>(callee);
+
+    if (arguments.size() != function->arity())
+    {
+        throw RuntimeError(*expr.paren, std::format("Expected {} arguments but got {}.", function->arity(), arguments.size()));
+    }
+
+    return function->call(*this, arguments);
+}
+
 Object Interpreter::visitBlockStmt(const ast::Block &stmt)
 {
     auto stmts = *stmt.statements | std::views::transform([](const auto &p)
                                                           { return p.get(); });
-    execute_block(std::vector<ast::Stmt*>(stmts.begin(), stmts.end()));
+    execute_block(std::vector<ast::Stmt *>(stmts.begin(), stmts.end()));
     return std::monostate{};
 }
 
@@ -175,7 +226,7 @@ Object Interpreter::visitIfStmt(const ast::If &stmt)
     {
         execute(*stmt.then_branch);
     }
-    else if(stmt.else_branch != nullptr)
+    else if (stmt.else_branch != nullptr)
     {
         execute(*stmt.else_branch);
     }

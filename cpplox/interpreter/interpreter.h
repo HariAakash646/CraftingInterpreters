@@ -10,6 +10,10 @@
 class Interpreter : ast::ExprVisitor, ast::StmtVisitor
 {
 public:
+    Interpreter();
+
+    Environment globals;
+
     Object visitLiteralExpr(const ast::Literal &expr) override;
     Object visitGroupingExpr(const ast::Grouping &expr) override;
     Object visitUnaryExpr(const ast::Unary &expr) override;
@@ -19,6 +23,8 @@ public:
     Object visitAssignExpr(const ast::Assign &expr) override;
 
     Object visitLogicalExpr(const ast::Logical &expr) override;
+
+    Object visitCallExpr(const ast::Call &expr) override;
 
     Object visitBlockStmt(const ast::Block &stmt) override;
 
@@ -32,7 +38,7 @@ public:
     void interpret(const std::vector<std::unique_ptr<ast::Stmt>> &statements);
 
 private:
-    Environment environment;
+    Environment &environment;
 
     Object evaluate(const ast::Expr &expr);
     bool is_truthy(const Object &object) const;
@@ -45,4 +51,3 @@ private:
 
     void execute_block(const std::vector<ast::Stmt *> statements);
 };
-

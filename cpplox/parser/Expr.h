@@ -10,6 +10,7 @@ namespace ast {
 
 struct Assign;
 struct Binary;
+struct Call;
 struct Grouping;
 struct Literal;
 struct Logical;
@@ -20,6 +21,7 @@ struct ExprVisitor {
 	virtual ~ExprVisitor() = default;
 	virtual Object visitAssignExpr(const Assign& e) = 0;
 	virtual Object visitBinaryExpr(const Binary& e) = 0;
+	virtual Object visitCallExpr(const Call& e) = 0;
 	virtual Object visitGroupingExpr(const Grouping& e) = 0;
 	virtual Object visitLiteralExpr(const Literal& e) = 0;
 	virtual Object visitLogicalExpr(const Logical& e) = 0;
@@ -49,6 +51,16 @@ struct Binary : Expr {
 	std::unique_ptr<Token> oper;
 	std::unique_ptr<Expr> right;
 	Object accept(ExprVisitor& v) const override { return v.visitBinaryExpr(*this); }
+};
+
+struct Call : Expr {
+	Call(std::unique_ptr<Expr> callee, std::unique_ptr<Token> paren, std::unique_ptr<std::vector<std::unique_ptr<ast::Expr>>> arguments) 
+		: callee(std::move(callee)), paren(std::move(paren)), arguments(std::move(arguments)) {}
+
+	std::unique_ptr<Expr> callee;
+	std::unique_ptr<Token> paren;
+	std::unique_ptr<std::vector<std::unique_ptr<ast::Expr>>> arguments;
+	Object accept(ExprVisitor& v) const override { return v.visitCallExpr(*this); }
 };
 
 struct Grouping : Expr {

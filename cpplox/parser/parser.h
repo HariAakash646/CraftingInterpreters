@@ -27,7 +27,10 @@ private:
     std::unique_ptr<ast::Expr> term();
     std::unique_ptr<ast::Expr> factor();
     std::unique_ptr<ast::Expr> unary();
+    std::unique_ptr<ast::Expr> call();
     std::unique_ptr<ast::Expr> primary();
+
+    std::unique_ptr<ast::Expr> finish_call(std::unique_ptr<ast::Expr> callee);
 
     bool match(std::vector<TokenTypeNS::TokenType> types);
     bool check(TokenTypeNS::TokenType type);

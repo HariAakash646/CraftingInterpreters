@@ -21,3 +21,4 @@ namespace Lox
 
     void runtime_error(const RuntimeError &error);
 }
+

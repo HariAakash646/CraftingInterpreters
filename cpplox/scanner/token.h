@@ -1,10 +1,10 @@
 #pragma once
 
 #include "token_type.h"
+#include "lox_types.h"
+
 #include <string>
 #include <variant>
-
-using Object = std::variant<std::monostate, double, std::string, bool>;
 
 std::string object_to_string(const Object &object);
 

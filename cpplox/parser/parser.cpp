@@ -121,7 +121,21 @@ std::unique_ptr<ast::Expr> Parser::unary()
         return std::make_unique<ast::Unary>(ast::Unary(std::make_unique<Token>(oper), std::move(right)));
     }
 
-    return primary();
+    return call();
+}
+
+std::unique_ptr<ast::Expr> Parser::call()
+{
+    auto expr = primary();
+
+    while(true) {
+        if(match({TokenType::LEFT_PAREN})) {
+            expr = finish_call(std::move(expr));
+        } 
+        else break;
+    }
+
+    return expr;
 }
 
 std::unique_ptr<ast::Expr> Parser::primary()
@@ -149,6 +163,22 @@ std::unique_ptr<ast::Expr> Parser::primary()
     }
 
     throw error(peek(), "Expect expression.");
+}
+
+std::unique_ptr<ast::Expr>
+Parser::finish_call(std::unique_ptr<ast::Expr> callee) {
+    std::vector<std::unique_ptr<ast::Expr>> arguments;
+    if(!check(TokenType::RIGHT_PAREN)) {
+        do {
+            if(arguments.size() >= 255) {
+                error(peek(), "Can't have more than 255 arguments.");
+            }
+            arguments.push_back(expression());
+        }
+        while(match({TokenType::COMMA}));
+    }
+    auto paren = consume(TokenType::RIGHT_PAREN, "Expect ')' after arguments.");
+    return std::make_unique<ast::Call>(ast::Call(std::move(callee), std::make_unique<Token>(paren), std::make_unique<std::vector<std::unique_ptr<ast::Expr>>>(std::move(arguments))));
 }
 
 bool Parser::match(std::vector<TokenType> types)
@@ -266,7 +296,7 @@ std::unique_ptr<ast::Stmt> Parser::declaration()
             return var_declaration();
         return statement();
     }
-    catch (const ParseError&)
+    catch (const ParseError &)
     {
         synchronize();
         return nullptr;
@@ -365,12 +395,14 @@ std::unique_ptr<ast::Stmt> Parser::for_statement()
         body = std::make_unique<ast::Block>(ast::Block(std::make_unique<std::vector<std::unique_ptr<ast::Stmt>>>(std::move(temp_vector))));
     }
 
-    if(condition == nullptr) {
+    if (condition == nullptr)
+    {
         condition = std::make_unique<ast::Literal>(ast::Literal(std::make_unique<Object>(true)));
     }
     body = std::make_unique<ast::While>(ast::While(std::move(condition), std::move(body)));
 
-    if(initializer != nullptr) {
+    if (initializer != nullptr)
+    {
         std::vector<std::unique_ptr<ast::Stmt>> temp_vector;
         temp_vector.push_back(std::move(initializer));
         temp_vector.push_back(std::move(body));
