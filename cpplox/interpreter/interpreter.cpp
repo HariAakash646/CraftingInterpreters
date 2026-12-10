@@ -88,7 +88,7 @@ Object Interpreter::visitAssignExpr(const ast::Assign &expr)
 {
     auto value = evaluate(*expr.value);
     environment.assign(*expr.name, value);
-    return std::monostate{};
+    return value;
 }
 
 Object Interpreter::visitLogicalExpr(const ast::Logical &expr)
