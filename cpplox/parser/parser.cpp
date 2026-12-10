@@ -130,11 +130,14 @@ std::unique_ptr<ast::Expr> Parser::call()
 {
     auto expr = primary();
 
-    while(true) {
-        if(match({TokenType::LEFT_PAREN})) {
+    while (true)
+    {
+        if (match({TokenType::LEFT_PAREN}))
+        {
             expr = finish_call(std::move(expr));
-        } 
-        else break;
+        }
+        else
+            break;
     }
 
     return expr;
@@ -168,16 +171,19 @@ std::unique_ptr<ast::Expr> Parser::primary()
 }
 
 std::unique_ptr<ast::Expr>
-Parser::finish_call(std::unique_ptr<ast::Expr> callee) {
+Parser::finish_call(std::unique_ptr<ast::Expr> callee)
+{
     std::vector<std::unique_ptr<ast::Expr>> arguments;
-    if(!check(TokenType::RIGHT_PAREN)) {
-        do {
-            if(arguments.size() >= 255) {
+    if (!check(TokenType::RIGHT_PAREN))
+    {
+        do
+        {
+            if (arguments.size() >= 255)
+            {
                 error(peek(), "Can't have more than 255 arguments.");
             }
             arguments.push_back(expression());
-        }
-        while(match({TokenType::COMMA}));
+        } while (match({TokenType::COMMA}));
     }
     auto paren = consume(TokenType::RIGHT_PAREN, "Expect ')' after arguments.");
     return std::make_unique<ast::Call>(ast::Call(std::move(callee), std::make_unique<Token>(paren), std::make_unique<std::vector<std::unique_ptr<ast::Expr>>>(std::move(arguments))));
@@ -294,7 +300,7 @@ std::unique_ptr<ast::Stmt> Parser::declaration()
 {
     try
     {
-        if(match({TokenType::FUN}))
+        if (match({TokenType::FUN}))
             return function("function");
         if (match({TokenType::VAR}))
             return var_declaration();
@@ -331,8 +337,11 @@ std::unique_ptr<ast::Stmt> Parser::statement()
         return for_statement();
     if (match({TokenType::PRINT}))
         return print_statement();
+    if (match({TokenType::RETURN}))
+        return return_statement();
     if (match({TokenType::LEFT_BRACE}))
         return std::make_unique<ast::Block>(ast::Block(std::make_unique<std::vector<std::unique_ptr<ast::Stmt>>>(block())));
+
     return expression_statement();
 }
 
@@ -430,18 +439,33 @@ std::unique_ptr<ast::Stmt> Parser::expression_statement()
     return std::make_unique<ast::Expression>(ast::Expression(std::move(expr)));
 }
 
-std::unique_ptr<ast::Stmt> Parser::function(std::string_view kind) {
+std::unique_ptr<ast::Stmt> Parser::return_statement()
+{
+    auto keyword = previous();
+    std::unique_ptr<ast::Expr> value = nullptr;
+
+    if(!check(TokenType::SEMICOLON))
+        value = expression();
+    
+    consume(TokenType::SEMICOLON, "Expect ';' after return value.");
+    return std::make_unique<ast::Return>(ast::Return(std::make_unique<Token>(keyword), std::move(value)));
+}
+
+std::unique_ptr<ast::Stmt> Parser::function(std::string_view kind)
+{
     Token name = consume(TokenType::IDENTIFIER, std::format("Expect {} name.", kind));
     consume(TokenType::LEFT_PAREN, std::format("Expect '(' after {} name.", kind));
     std::vector<Token> parameters;
-    if(!check(TokenType::RIGHT_PAREN)) {
-        do {
-            if(parameters.size() >= 255) {
+    if (!check(TokenType::RIGHT_PAREN))
+    {
+        do
+        {
+            if (parameters.size() >= 255)
+            {
                 error(peek(), "Can't have more than 255 characters.");
             }
             parameters.push_back(consume(TokenType::IDENTIFIER, "Expect parameter name."));
-        }
-        while(match({TokenType::COMMA}));
+        } while (match({TokenType::COMMA}));
     }
     consume(TokenType::RIGHT_PAREN, "Expect ')' after parameters.");
     consume(TokenType::LEFT_BRACE, std::format("Expect '{{' before {} body.", kind));

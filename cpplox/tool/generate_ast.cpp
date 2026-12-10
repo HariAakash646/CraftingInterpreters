@@ -150,5 +150,5 @@ int main(int argc, char *argv[])
     std::string output_dir = argv[1];
 
     define_ast(output_dir, "Expr", {"Assign : Token name, Expr value", "Binary : Expr left, Token oper, Expr right", "Call : Expr callee, Token paren, std::vector<std::unique_ptr<ast::Expr>> arguments", "Grouping: Expr expression", "Literal: Object value", "Logical : Expr left, Token oper, Expr right", "Unary: Token oper, Expr right", "Variable : Token name"});
-    define_ast(output_dir, "Stmt", {"Block : std::vector<std::unique_ptr<Stmt>> statements", "Expression : Expr expression", "Function : Token name, std::vector<Token> params, std::vector<std::unique_ptr<ast::Stmt>> body", "If : Expr condition, Stmt then_branch, Stmt else_branch", "Print : Expr expression", "Var : Token name, Expr initializer", "While : Expr condition, Stmt body"}, {"Expr"});
+    define_ast(output_dir, "Stmt", {"Block : std::vector<std::unique_ptr<Stmt>> statements", "Expression : Expr expression", "Function : Token name, std::vector<Token> params, std::vector<std::unique_ptr<ast::Stmt>> body", "If : Expr condition, Stmt then_branch, Stmt else_branch", "Print : Expr expression", "Return : Token keyword, Expr value", "Var : Token name, Expr initializer", "While : Expr condition, Stmt body"}, {"Expr"});
 }

@@ -1,5 +1,7 @@
 #include "lox_function.h"
 
+#include "return.h"
+
 #include <ranges>
 #include <format>
 
@@ -13,9 +15,12 @@ Object LoxFunction::call(Interpreter &interpreter, const std::vector<Object> &ar
 
     auto stmts = *declaration.body | std::views::transform([](const auto &p)
                                                            { return p.get(); });
-
-    interpreter.execute_block(std::vector<ast::Stmt *>(stmts.begin(), stmts.end()), environment);
-
+    try {
+        interpreter.execute_block(std::vector<ast::Stmt *>(stmts.begin(), stmts.end()), environment);
+    }
+    catch (const Return &return_value) {
+        return return_value.value;
+    }
     return std::monostate{};
 }
 

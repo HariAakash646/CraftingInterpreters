@@ -4,6 +4,7 @@
 #include "lox_function.h"
 #include "runtime_error.h"
 #include "lox_callable.h"
+#include "return.h"
 
 #include <variant>
 #include <iostream>
@@ -264,10 +265,19 @@ Object Interpreter::visitVarStmt(const ast::Var &stmt)
     return std::monostate{};
 }
 
-Object Interpreter::visitFunctionStmt(const ast::Function &stmt) {
+Object Interpreter::visitFunctionStmt(const ast::Function &stmt)
+{
     LoxFunction function(stmt);
     environment->define(stmt.name->lexeme, std::make_shared<LoxFunction>(function));
     return std::monostate{};
+}
+
+Object Interpreter::visitReturnStmt(const ast::Return &stmt)
+{
+    Object value = std::monostate{};
+    if (stmt.value != nullptr)
+        value = evaluate(*stmt.value);
+    throw Return(value);
 }
 
 void Interpreter::execute(const ast::Stmt &stmt)
@@ -287,7 +297,12 @@ void Interpreter::execute_block(const std::vector<ast::Stmt *> statements, const
             execute(*statement);
         }
     }
-    catch (RuntimeError &error)
+    catch (const RuntimeError &error)
+    {
+        environment = parent_environment;
+        throw error;
+    }
+    catch (const Return &error)
     {
         environment = parent_environment;
         throw error;

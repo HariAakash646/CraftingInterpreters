@@ -36,6 +36,7 @@ public:
 
     Object visitVarStmt(const ast::Var &stmt) override;
     Object visitFunctionStmt(const ast::Function &stmt) override;
+    Object visitReturnStmt(const ast::Return &stmt) override;
 
     void interpret(const std::vector<std::unique_ptr<ast::Stmt>> &statements);
 

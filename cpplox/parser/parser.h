@@ -59,6 +59,8 @@ private:
     std::unique_ptr<ast::Stmt> for_statement();
     std::unique_ptr<ast::Stmt> print_statement();
     std::unique_ptr<ast::Stmt> expression_statement();
+    std::unique_ptr<ast::Stmt> return_statement();
 
     std::unique_ptr<ast::Stmt> function(std::string_view kind);
+
 };
