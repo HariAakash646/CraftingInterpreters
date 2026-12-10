@@ -3,7 +3,11 @@
         {
             "name": "Linux",
             "includePath": [
-                "${default}"
+                "${default}",
+                "${workspaceFolder}/cpplox",
+                "${workspaceFolder}/cpplox/scanner",
+                "${workspaceFolder}/cpplox/parser",
+                "${workspaceFolder}/cpplox/interpreter"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/g++-15",

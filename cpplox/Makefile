@@ -1,18 +1,23 @@
 CXX      = g++-15
-CXXFLAGS = -std=c++23 -Wall -Wextra -g
+
+SRC_DIRS := . scanner parser interpreter
+INCLUDES := $(addprefix -I,$(SRC_DIRS))
+
+CXXFLAGS = -std=c++23 -Wall -Wextra $(INCLUDES) -g
 SANITIZE = -fsanitize=address,undefined -fno-omit-frame-pointer
 
-MAINS       = main.cpp
-SHARED      = $(filter-out $(MAINS), $(wildcard *.cpp))
-SHARED_OBJS = $(SHARED:.cpp=.o)
 
-OBJS       = main.o $(SHARED_OBJS)
+MAINS       = main.cpp
+SHARED      = $(filter-out $(MAINS), $(foreach d,$(SRC_DIRS),$(wildcard $(d)/*.cpp)))
+SHARED_OBJS = $(patsubst %.cpp,build/%.o,$(SHARED))
+
+OBJS       = $(SHARED_OBJS)
 DEBUG_OBJS = $(OBJS:.o=.debug.o)
 
-TARGET = cpplox
+TARGET = build/cpplox
 # OTHER  = ast_printer
 
-all: $(TARGET) $(OTHER)
+all: $(TARGET)
 
 debug: $(TARGET)-debug
 
@@ -25,13 +30,15 @@ $(TARGET)-debug: $(DEBUG_OBJS)
 # $(OTHER): ast_printer.o $(SHARED_OBJS)
 # 	$(CXX) $(CXXFLAGS) -o $@ $^
 
-%.o: %.cpp
+build/%.o: %.cpp
+	mkdir -p $(@D)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-%.debug.o: %.cpp
+build/%.debug.o: %.cpp
+	mkdir -p $(@D)
 	$(CXX) $(CXXFLAGS) $(SANITIZE) -c $< -o $@
 
 clean:
-	rm -f *.o $(TARGET) $(TARGET)-debug $(OTHER)
+	rm -rf build/ $(TARGET) $(TARGET)-debug $(OTHER)
 
 .PHONY: all debug clean

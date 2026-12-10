@@ -6,7 +6,6 @@
 #include "environment.h"
 
 #include <vector>
-#include <stdexcept>
 
 class Interpreter : ast::ExprVisitor, ast::StmtVisitor
 {
@@ -47,9 +46,3 @@ private:
     void execute_block(const std::vector<ast::Stmt *> statements);
 };
 
-struct RuntimeError : std::runtime_error
-{
-    Token token;
-
-    RuntimeError(Token token, std::string message) : std::runtime_error(message), token(token) {}
-};

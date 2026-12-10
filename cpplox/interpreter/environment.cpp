@@ -1,6 +1,6 @@
 #include "environment.h"
 
-#include "interpreter.h"
+#include "runtime_error.h"
 
 #include <format>
 

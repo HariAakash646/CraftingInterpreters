@@ -1,6 +1,7 @@
 #include "interpreter.h"
 
 #include "lox.h"
+#include "runtime_error.h"
 
 #include <variant>
 #include <iostream>
