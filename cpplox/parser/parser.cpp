@@ -266,7 +266,7 @@ std::unique_ptr<ast::Stmt> Parser::declaration()
             return var_declaration();
         return statement();
     }
-    catch (ParseError)
+    catch (const ParseError&)
     {
         synchronize();
         return nullptr;

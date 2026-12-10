@@ -31,11 +31,11 @@ $(TARGET)-debug: $(DEBUG_OBJS)
 # 	$(CXX) $(CXXFLAGS) -o $@ $^
 
 build/%.o: %.cpp
-	mkdir -p $(@D)
+	@mkdir -p $(@D)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 build/%.debug.o: %.cpp
-	mkdir -p $(@D)
+	@mkdir -p $(@D)
 	$(CXX) $(CXXFLAGS) $(SANITIZE) -c $< -o $@
 
 clean:
