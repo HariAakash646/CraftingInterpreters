@@ -7,7 +7,7 @@
 
 Object LoxFunction::call(Interpreter &interpreter, const std::vector<Object> &arguments)
 {
-    Environment environment(interpreter.globals);
+    Environment environment(closure);
     for (std::size_t i = 0; i < declaration.params->size(); i++)
     {
         environment.define((*declaration.params)[i].lexeme, arguments[i]);

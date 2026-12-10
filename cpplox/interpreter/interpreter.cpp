@@ -267,7 +267,7 @@ Object Interpreter::visitVarStmt(const ast::Var &stmt)
 
 Object Interpreter::visitFunctionStmt(const ast::Function &stmt)
 {
-    LoxFunction function(stmt);
+    LoxFunction function(stmt, environment);
     environment->define(stmt.name->lexeme, std::make_shared<LoxFunction>(function));
     return std::monostate{};
 }

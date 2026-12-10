@@ -5,7 +5,7 @@
 class LoxFunction : public LoxCallable
 {
 public:
-    LoxFunction(const ast::Function &declaration) : declaration(declaration) {}
+    LoxFunction(const ast::Function &declaration, const std::shared_ptr<Environment> closure) : declaration(declaration), closure(closure) {}
 
     Object call(Interpreter &interpreter, const std::vector<Object> &arguments) override;
 
@@ -15,4 +15,5 @@ public:
 
 private:
     const ast::Function &declaration;
+    const std::shared_ptr<Environment> closure;
 };
