@@ -12,6 +12,7 @@ namespace ast {
 
 struct Block;
 struct Expression;
+struct Function;
 struct If;
 struct Print;
 struct Var;
@@ -21,6 +22,7 @@ struct StmtVisitor {
 	virtual ~StmtVisitor() = default;
 	virtual Object visitBlockStmt(const Block& e) = 0;
 	virtual Object visitExpressionStmt(const Expression& e) = 0;
+	virtual Object visitFunctionStmt(const Function& e) = 0;
 	virtual Object visitIfStmt(const If& e) = 0;
 	virtual Object visitPrintStmt(const Print& e) = 0;
 	virtual Object visitVarStmt(const Var& e) = 0;
@@ -46,6 +48,16 @@ struct Expression : Stmt {
 
 	std::unique_ptr<Expr> expression;
 	Object accept(StmtVisitor& v) const override { return v.visitExpressionStmt(*this); }
+};
+
+struct Function : Stmt {
+	Function(std::unique_ptr<Token> name, std::unique_ptr<std::vector<Token>> params, std::unique_ptr<std::vector<std::unique_ptr<ast::Stmt>>> body) 
+		: name(std::move(name)), params(std::move(params)), body(std::move(body)) {}
+
+	std::unique_ptr<Token> name;
+	std::unique_ptr<std::vector<Token>> params;
+	std::unique_ptr<std::vector<std::unique_ptr<ast::Stmt>>> body;
+	Object accept(StmtVisitor& v) const override { return v.visitFunctionStmt(*this); }
 };
 
 struct If : Stmt {

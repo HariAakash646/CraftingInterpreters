@@ -10,7 +10,7 @@ class Environment
 public:
     Environment() : enclosing(nullptr) {}
 
-    Environment(Environment *closing) : enclosing(closing) {}
+    explicit Environment(std::shared_ptr<Environment> closing) : enclosing(closing) {}
 
     void define(const std::string &name, const Object &value);
 
@@ -20,5 +20,5 @@ public:
 
 private:
     std::unordered_map<std::string, Object> values;
-    Environment *enclosing = nullptr;
+    std::shared_ptr<Environment> enclosing = nullptr;
 };

@@ -1,6 +1,7 @@
 #include "interpreter.h"
 
 #include "lox.h"
+#include "lox_function.h"
 #include "runtime_error.h"
 #include "lox_callable.h"
 
@@ -12,11 +13,11 @@
 
 using namespace TokenTypeNS;
 
-Interpreter::Interpreter() : environment(globals)
+Interpreter::Interpreter() : globals(std::make_shared<Environment>()), environment(globals)
 {
     struct clockFun : LoxCallable
     {
-        Object call(Interpreter&, const std::vector<Object>&) override
+        Object call(Interpreter &, const std::vector<Object> &) override
         {
             return std::chrono::duration<double>(
                        std::chrono::steady_clock::now().time_since_epoch())
@@ -28,11 +29,12 @@ Interpreter::Interpreter() : environment(globals)
             return 0;
         }
 
-        std::string to_string() override {
+        std::string to_string() override
+        {
             return "<native fn>";
         }
     };
-    globals.define("clock", std::shared_ptr<clockFun>(std::make_shared<clockFun>(clockFun())));
+    globals->define("clock", std::shared_ptr<clockFun>(std::make_shared<clockFun>(clockFun())));
 }
 
 Object Interpreter::visitLiteralExpr(const ast::Literal &expr)
@@ -107,13 +109,13 @@ Object Interpreter::visitBinaryExpr(const ast::Binary &expr)
 
 Object Interpreter::visitVariableExpr(const ast::Variable &expr)
 {
-    return environment.get(*expr.name);
+    return environment->get(*expr.name);
 }
 
 Object Interpreter::visitAssignExpr(const ast::Assign &expr)
 {
     auto value = evaluate(*expr.value);
-    environment.assign(*expr.name, value);
+    environment->assign(*expr.name, value);
     return value;
 }
 
@@ -162,7 +164,7 @@ Object Interpreter::visitBlockStmt(const ast::Block &stmt)
 {
     auto stmts = *stmt.statements | std::views::transform([](const auto &p)
                                                           { return p.get(); });
-    execute_block(std::vector<ast::Stmt *>(stmts.begin(), stmts.end()));
+    execute_block(std::vector<ast::Stmt *>(stmts.begin(), stmts.end()), Environment(environment));
     return std::monostate{};
 }
 
@@ -258,7 +260,13 @@ Object Interpreter::visitVarStmt(const ast::Var &stmt)
         value = evaluate(*stmt.initializer);
     }
 
-    environment.define(stmt.name->lexeme, value);
+    environment->define(stmt.name->lexeme, value);
+    return std::monostate{};
+}
+
+Object Interpreter::visitFunctionStmt(const ast::Function &stmt) {
+    LoxFunction function(stmt);
+    environment->define(stmt.name->lexeme, std::make_shared<LoxFunction>(function));
     return std::monostate{};
 }
 
@@ -267,12 +275,12 @@ void Interpreter::execute(const ast::Stmt &stmt)
     stmt.accept(*this);
 }
 
-void Interpreter::execute_block(const std::vector<ast::Stmt *> statements)
+void Interpreter::execute_block(const std::vector<ast::Stmt *> statements, const Environment &new_env)
 {
-    Environment parent_environment = environment;
+    std::shared_ptr<Environment> parent_environment = environment;
     try
     {
-        environment = Environment(&parent_environment);
+        environment = std::make_shared<Environment>(new_env);
 
         for (auto &statement : statements)
         {

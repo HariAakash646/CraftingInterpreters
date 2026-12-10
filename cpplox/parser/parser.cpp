@@ -292,6 +292,8 @@ std::unique_ptr<ast::Stmt> Parser::declaration()
 {
     try
     {
+        if(match({TokenType::FUN}))
+            return function("function");
         if (match({TokenType::VAR}))
             return var_declaration();
         return statement();
@@ -424,4 +426,24 @@ std::unique_ptr<ast::Stmt> Parser::expression_statement()
     auto expr = expression();
     consume(TokenType::SEMICOLON, "Expect ';' after expression.");
     return std::make_unique<ast::Expression>(ast::Expression(std::move(expr)));
+}
+
+std::unique_ptr<ast::Stmt> Parser::function(std::string_view kind) {
+    Token name = consume(TokenType::IDENTIFIER, std::format("Expect {} name.", kind));
+    consume(TokenType::LEFT_PAREN, std::format("Expect '(' after {} name.", kind));
+    std::vector<Token> parameters;
+    if(!check(TokenType::RIGHT_PAREN)) {
+        do {
+            if(parameters.size() >= 255) {
+                error(peek(), "Can't have more than 255 characters.");
+            }
+            parameters.push_back(consume(TokenType::IDENTIFIER, "Expect parameter name."));
+        }
+        while(match({TokenType::COMMA}));
+    }
+    consume(TokenType::RIGHT_PAREN, "Expect ')' after parameters.");
+    consume(TokenType::LEFT_BRACE, std::format("Expect '{{' before {} body.", kind));
+    auto body = block();
+
+    return std::make_unique<ast::Function>(ast::Function(std::make_unique<Token>(name), std::make_unique<std::vector<Token>>(parameters), std::make_unique<std::vector<std::unique_ptr<ast::Stmt>>>(std::move(body))));
 }

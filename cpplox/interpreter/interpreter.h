@@ -6,13 +6,14 @@
 #include "environment.h"
 
 #include <vector>
+#include <memory>
 
 class Interpreter : ast::ExprVisitor, ast::StmtVisitor
 {
 public:
     Interpreter();
 
-    Environment globals;
+    std::shared_ptr<Environment> globals;
 
     Object visitLiteralExpr(const ast::Literal &expr) override;
     Object visitGroupingExpr(const ast::Grouping &expr) override;
@@ -34,11 +35,14 @@ public:
     Object visitPrintStmt(const ast::Print &stmt) override;
 
     Object visitVarStmt(const ast::Var &stmt) override;
+    Object visitFunctionStmt(const ast::Function &stmt) override;
 
     void interpret(const std::vector<std::unique_ptr<ast::Stmt>> &statements);
 
+    void execute_block(const std::vector<ast::Stmt *> statements, const Environment &new_env);
+
 private:
-    Environment &environment;
+    std::shared_ptr<Environment> environment;
 
     Object evaluate(const ast::Expr &expr);
     bool is_truthy(const Object &object) const;
@@ -48,6 +52,4 @@ private:
     void check_number_operands(const Token &oper, const Object &left, const Object &right) const;
 
     void execute(const ast::Stmt &stmt);
-
-    void execute_block(const std::vector<ast::Stmt *> statements);
 };
