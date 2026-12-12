@@ -42,6 +42,8 @@ public:
 
     void execute_block(const std::vector<ast::Stmt *> statements, const Environment &new_env);
 
+    void resolve(const ast::Expr &expr, int size);
+
 private:
     std::shared_ptr<Environment> environment;
 
