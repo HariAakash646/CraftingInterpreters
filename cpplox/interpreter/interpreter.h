@@ -46,6 +46,7 @@ public:
 
 private:
     std::shared_ptr<Environment> environment;
+    std::unordered_map<const ast::Expr*, int> locals;
 
     Object evaluate(const ast::Expr &expr);
     bool is_truthy(const Object &object) const;
@@ -55,4 +56,6 @@ private:
     void check_number_operands(const Token &oper, const Object &left, const Object &right) const;
 
     void execute(const ast::Stmt &stmt);
+
+    Object look_up_variable(const Token &name, const ast::Expr &expr) const;
 };

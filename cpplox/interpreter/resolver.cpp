@@ -62,12 +62,14 @@ Object Resolver::visitFunctionStmt(const ast::Function &stmt)
 {
     declare(*stmt.name);
     define(*stmt.name);
-    resolve_function(stmt);
+    resolve_function(stmt, FunctionType::FUNCTION);
     return Object();
 }
 
 Object Resolver::visitReturnStmt(const ast::Return &stmt)
 {
+    if(current_function == FunctionType::NONE) 
+        Lox::error(*stmt.keyword, "Can't return from top-level code.");
     if(stmt.value != nullptr)
         resolve(*stmt.value);
     return Object();
@@ -105,6 +107,8 @@ void Resolver::declare(const Token &name)
 {
     if (scopes.empty())
         return;
+    if(scopes.back().contains(name.lexeme))
+        Lox::error(name, "Already a variable with this name in this scope.");
     scopes.back()[name.lexeme] = false;
 }
 
@@ -127,14 +131,17 @@ void Resolver::resolve_local(const ast::Expr &expr, const Token &name)
     }
 }
 
-void Resolver::resolve_function(const ast::Function &function)
+void Resolver::resolve_function(const ast::Function &function, FunctionType type)
 {
+    FunctionType enclosing_function = current_function;
+    current_function = type;
     begin_scope();
     for(auto const &param : *function.params) {
         declare(param);
         define(param);
     }
     resolve(*function.body);
+    current_function = enclosing_function;
     end_scope();
 }
 
@@ -164,7 +171,7 @@ Object Resolver::visitBinaryExpr(const ast::Binary &expr)
 
 Object Resolver::visitVariableExpr(const ast::Variable &expr)
 {
-    if (!scopes.empty() && map_access<bool>(scopes.back(), expr.name->lexeme) != std::make_unique<bool>(false))
+    if (!scopes.empty() && map_access<bool>(scopes.back(), expr.name->lexeme) == std::make_unique<bool>(false))
     {
         Lox::error(*expr.name, "Can't read local variable in its own initializer.");
     }

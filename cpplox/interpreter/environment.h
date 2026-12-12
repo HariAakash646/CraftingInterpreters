@@ -2,6 +2,7 @@
 
 #include "token.h"
 
+#include <memory>
 #include <unordered_map>
 #include <string>
 
@@ -15,8 +16,12 @@ public:
     void define(const std::string &name, const Object &value);
 
     Object get(const Token &name) const;
+    Object get_at(int distance, const std::string &name) const;
 
     void assign(const Token &name, const Object &value);
+    void assign_at(int distance, const Token &name, const Object &value);
+
+    std::shared_ptr<Environment> ancestor(int distance) const;
 
 private:
     std::unordered_map<std::string, Object> values;

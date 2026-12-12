@@ -2,6 +2,7 @@
 
 #include "scanner.h"
 #include "parser.h"
+#include "resolver.h"
 #include "interpreter.h"
 
 #include <ios>
@@ -50,6 +51,12 @@ namespace Lox
 
         Parser parser(tokens);
         auto statements = parser.parse();
+
+        if (had_error)
+            return;
+
+        Resolver resolver{interpreter};
+        resolver.resolve(statements);
 
         if (had_error)
             return;

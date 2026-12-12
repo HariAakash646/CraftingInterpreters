@@ -5,6 +5,11 @@
 #include <vector>
 #include <unordered_map>
 
+enum class FunctionType {
+    NONE,
+    FUNCTION
+};
+
 class Resolver : ast::ExprVisitor, ast::StmtVisitor
 {
 public:
@@ -38,6 +43,7 @@ public:
 private:
     Interpreter &interpreter;
     std::vector<std::unordered_map<std::string, bool>> scopes;
+    FunctionType current_function = FunctionType::NONE;
 
     void resolve(const ast::Stmt &stmt);
     void resolve(const ast::Expr &expr);
@@ -52,7 +58,7 @@ private:
     std::unique_ptr<T> map_access(const std::unordered_map<std::string, T> &umap, const std::string &key) const;
 
     void resolve_local(const ast::Expr &expr, const Token &name);
-    void resolve_function(const ast::Function &function);
+    void resolve_function(const ast::Function &function, FunctionType type);
 };
 
 template <class T>
@@ -62,5 +68,5 @@ inline std::unique_ptr<T> Resolver::map_access(const std::unordered_map<std::str
     if (it == umap.end())
         return nullptr;
     else
-        return *it;
+        return std::make_unique<T>(it->second);
 }

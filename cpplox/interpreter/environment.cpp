@@ -25,6 +25,11 @@ Object Environment::get(const Token &name) const
     throw RuntimeError(name, std::format("Undefined variable '{}'.", name.lexeme));
 }
 
+Object Environment::get_at(int distance, const std::string &name) const
+{
+    return ancestor(distance)->values.at(name);
+}
+
 void Environment::assign(const Token &name, const Object &value)
 {
     if (values.contains(name.lexeme))
@@ -40,4 +45,19 @@ void Environment::assign(const Token &name, const Object &value)
     }
 
     throw RuntimeError(name, std::format("Undefined variable '{}'.", name.lexeme));
+}
+
+void Environment::assign_at(int distance, const Token &name, const Object &value)
+{
+    ancestor(distance)->values[name.lexeme] = value;
+}
+
+std::shared_ptr<Environment> Environment::ancestor(int distance) const
+{
+    std::shared_ptr<Environment> environment = std::make_shared<Environment>(*this);
+    for (int i = 0; i < distance; i++)
+    {
+        environment = environment->enclosing;
+    }
+    return environment;
 }

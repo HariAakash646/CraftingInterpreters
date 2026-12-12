@@ -110,13 +110,19 @@ Object Interpreter::visitBinaryExpr(const ast::Binary &expr)
 
 Object Interpreter::visitVariableExpr(const ast::Variable &expr)
 {
-    return environment->get(*expr.name);
+    return look_up_variable(*expr.name, expr);
 }
 
 Object Interpreter::visitAssignExpr(const ast::Assign &expr)
 {
     auto value = evaluate(*expr.value);
-    environment->assign(*expr.name, value);
+
+    auto dist_it = locals.find(&expr);
+    if (dist_it != locals.end())
+        environment->assign_at(dist_it->second, *expr.name, value);
+    else
+        globals->assign(*expr.name, value);
+
     return value;
 }
 
@@ -285,6 +291,15 @@ void Interpreter::execute(const ast::Stmt &stmt)
     stmt.accept(*this);
 }
 
+Object Interpreter::look_up_variable(const Token &name, const ast::Expr &expr) const
+{
+    auto dist_it = locals.find(&expr);
+    if (dist_it != nullptr)
+        return environment->get_at(dist_it->second, name.lexeme);
+    else
+        return globals->get(name);
+}
+
 void Interpreter::execute_block(const std::vector<ast::Stmt *> statements, const Environment &new_env)
 {
     std::shared_ptr<Environment> parent_environment = environment;
@@ -308,4 +323,9 @@ void Interpreter::execute_block(const std::vector<ast::Stmt *> statements, const
         throw error;
     }
     environment = parent_environment;
+}
+
+void Interpreter::resolve(const ast::Expr &expr, int depth)
+{
+    locals[&expr] = depth;
 }
