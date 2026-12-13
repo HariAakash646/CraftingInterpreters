@@ -38,7 +38,7 @@ public:
     Object visitFunctionStmt(const ast::Function &stmt) override;
     Object visitReturnStmt(const ast::Return &stmt) override;
 
-    void interpret(const std::vector<std::unique_ptr<ast::Stmt>> &statements);
+    void interpret(std::vector<std::unique_ptr<ast::Stmt>> statements);
 
     void execute_block(const std::vector<ast::Stmt *> statements, const Environment &new_env);
 
@@ -47,6 +47,7 @@ public:
 private:
     std::shared_ptr<Environment> environment;
     std::unordered_map<const ast::Expr*, int> locals;
+    std::vector<std::unique_ptr<ast::Stmt>> all_statements;
 
     Object evaluate(const ast::Expr &expr);
     bool is_truthy(const Object &object) const;

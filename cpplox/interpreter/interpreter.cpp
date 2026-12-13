@@ -208,14 +208,16 @@ void Interpreter::check_number_operands(const Token &oper, const Object &left, c
     throw RuntimeError(oper, "Operand must be a number.");
 }
 
-void Interpreter::interpret(const std::vector<std::unique_ptr<ast::Stmt>> &statements)
+void Interpreter::interpret(std::vector<std::unique_ptr<ast::Stmt>> statements)
 {
     try
     {
         for (auto &statement : statements)
         {
             execute(*statement);
+            all_statements.push_back(std::move(statement));
         }
+        // all_statements.insert(all_statements.end(), std::make_move_iterator(statements.begin()), std::make_move_iterator(statements.end()))
     }
     catch (RuntimeError &error)
     {
