@@ -12,7 +12,7 @@ void Chunk::write(OpCode op_code, int line)
     lines.push_back(line);
 }
 
-int Chunk::addConstant(Value value) {
+std::size_t Chunk::addConstant(Value value) {
     constants.push_back(value);
-    return (int)constants.size() - 1;
+    return constants.size() - 1;
 }

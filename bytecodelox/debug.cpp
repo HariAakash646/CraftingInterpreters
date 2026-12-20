@@ -6,18 +6,18 @@
 void disassembleChunk(const Chunk &chunk, const std::string_view name)
 {
     std::println("== {} ==", name);
-    for (int offset = 0; offset < (int)chunk.code.size();)
+    for (std::size_t offset = 0; offset < chunk.code.size();)
     {
         offset = disaddembleInstruction(chunk, offset);
     }
 }
 
-static int simpleInstruction(std::string_view name, int offset) {
+static std::size_t simpleInstruction(std::string_view name, std::size_t offset) {
     std::println("{}", name);
     return offset + 1;
 }
 
-static int constantInstruction(std::string_view name, const Chunk &chunk, int offset) {
+static std::size_t constantInstruction(std::string_view name, const Chunk &chunk, std::size_t offset) {
     CodeType constant = chunk.code[offset + 1];
     std::print("{:16} {:4} '", name, constant);
     printValue(chunk.constants[constant]);
@@ -25,7 +25,7 @@ static int constantInstruction(std::string_view name, const Chunk &chunk, int of
     return offset + 2;
 }
 
-int disaddembleInstruction(const Chunk &chunk, int offset) {
+std::size_t disaddembleInstruction(const Chunk &chunk, std::size_t offset) {
     std::print("{:04} ", offset);
 
     if(offset > 0 && chunk.lines[offset] == chunk.lines[offset - 1])
