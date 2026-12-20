@@ -7,7 +7,8 @@
                 "${workspaceFolder}/cpplox",
                 "${workspaceFolder}/cpplox/scanner",
                 "${workspaceFolder}/cpplox/parser",
-                "${workspaceFolder}/cpplox/interpreter"
+                "${workspaceFolder}/cpplox/interpreter",
+                "${workspaceFolder}/bytecodelox"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/g++-15",
