@@ -3,7 +3,7 @@ CXX      = g++-15
 SRC_DIRS := .
 INCLUDES := $(addprefix -I,$(SRC_DIRS))
 
-CXXFLAGS = -std=c++23 -Wall -Wextra $(INCLUDES) -g -O3
+CXXFLAGS = -std=c++23 -Wall -Wextra $(INCLUDES) -g -O2
 SANITIZE = -fsanitize=address,undefined -fno-omit-frame-pointer
 
 

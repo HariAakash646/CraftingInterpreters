@@ -1,14 +1,17 @@
 #pragma once
 
+#include "common.hpp"
 #include "value.hpp"
-#include <cstdint>
 
 #include <vector>
 
-using CodeType = std::uint8_t;
-
 enum class OpCode : CodeType {
     OP_CONSTANT,
+    OP_ADD,
+    OP_SUBTRACT,
+    OP_MULTIPLY,
+    OP_DIVIDE,
+    OP_NEGATE,
     OP_RETURN,
 };
 

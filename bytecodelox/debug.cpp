@@ -8,7 +8,7 @@ void disassembleChunk(const Chunk &chunk, const std::string_view name)
     std::println("== {} ==", name);
     for (std::size_t offset = 0; offset < chunk.code.size();)
     {
-        offset = disaddembleInstruction(chunk, offset);
+        offset = disassembleInstruction(chunk, offset);
     }
 }
 
@@ -25,7 +25,7 @@ static std::size_t constantInstruction(std::string_view name, const Chunk &chunk
     return offset + 2;
 }
 
-std::size_t disaddembleInstruction(const Chunk &chunk, std::size_t offset) {
+std::size_t disassembleInstruction(const Chunk &chunk, std::size_t offset) {
     std::print("{:04} ", offset);
 
     if(offset > 0 && chunk.lines[offset] == chunk.lines[offset - 1])
@@ -37,6 +37,16 @@ std::size_t disaddembleInstruction(const Chunk &chunk, std::size_t offset) {
     switch (static_cast<OpCode>(instruction)) {
         case OpCode::OP_CONSTANT:
             return constantInstruction("OP_CONSTANT", chunk, offset);
+        case OpCode::OP_ADD:
+            return simpleInstruction("OP_ADD", offset);
+        case OpCode::OP_SUBTRACT:
+            return simpleInstruction("OP_SUBTRACT", offset);
+        case OpCode::OP_MULTIPLY:
+            return simpleInstruction("OP_MULTIPLY", offset);
+        case OpCode::OP_DIVIDE:
+            return simpleInstruction("OP_DIVIDE", offset);
+        case OpCode::OP_NEGATE:
+            return simpleInstruction("OP_NEGATE", offset);
         case OpCode::OP_RETURN:
             return simpleInstruction("OP_RETURN", offset);
         default:
