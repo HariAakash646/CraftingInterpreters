@@ -2,20 +2,25 @@
 
 #include "chunk.hpp"
 #include "common.hpp"
+#include "compiler.hpp"
 #include "debug.hpp"
 #include "value.hpp"
 
 #include <print>
 #include <functional>
 
-VM::VM(const Chunk &chunk) : chunk(chunk), ip(chunk.code.data())
-{
+VM::VM() {
     resetStack();
 }
 
-InterpretResult VM::interpret() {
+InterpretResult VM::interpret(std::string_view source) {
+    compile(source);
+    return InterpretResult::INTERPRET_OK;
+}
+
+InterpretResult VM::run() {
     auto read_byte = [&] () {return *ip++;};
-    auto read_constant = [&] () {return chunk.constants[read_byte()];};
+    auto read_constant = [&] () {return chunk->constants[read_byte()];};
 
     for(;;) {
 
@@ -27,7 +32,7 @@ InterpretResult VM::interpret() {
                 std::print(" ]");
             }
             std::print("\n");
-            disassembleInstruction(chunk, static_cast<std::size_t>(ip - chunk.code.data()));
+            disassembleInstruction(*chunk, static_cast<std::size_t>(ip - chunk->code.data()));
         #endif
         CodeType instruction = read_byte();
 

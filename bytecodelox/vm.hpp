@@ -3,6 +3,7 @@
 #include "chunk.hpp"
 
 #include <array>
+#include <string_view>
 
 inline constexpr int STACK_MAX = 256;
 
@@ -14,15 +15,16 @@ enum class InterpretResult {
 
 class VM {
 public:
-    VM(const Chunk &chunk);
-
-    InterpretResult interpret();
+    VM();
+    InterpretResult interpret(std::string_view source);
 
 private:
-    const Chunk &chunk;
-    const CodeType *ip;
+    const Chunk *chunk = nullptr;
+    const CodeType *ip = nullptr;
     std::array<Value, STACK_MAX> stack;
     Value *stackTop;
+
+    InterpretResult run();
 
     void resetStack();
     void push(Value value);
