@@ -1,5 +1,3 @@
-#include "chunk.hpp"
-#include "debug.hpp"
 #include "vm.hpp"
 
 #include <filesystem>

@@ -4,6 +4,7 @@
 
 #include <array>
 #include <string_view>
+#include <memory>
 
 inline constexpr int STACK_MAX = 256;
 
@@ -19,7 +20,7 @@ public:
     InterpretResult interpret(std::string_view source);
 
 private:
-    const Chunk *chunk = nullptr;
+    std::unique_ptr<Chunk> chunk;
     const CodeType *ip = nullptr;
     std::array<Value, STACK_MAX> stack;
     Value *stackTop;

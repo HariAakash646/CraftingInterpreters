@@ -51,13 +51,15 @@ enum class TokenType
     WHILE,
 
     ERROR,
-    EOF_TOK
+    EOF_TOK,
+    Count
 };
 
 class Scanner;
 
 struct Token {
 
+    Token() = default;
     Token(TokenType type, std::string_view lexeme, int line) : type(type), lexeme(lexeme), line(line) {}
 
     TokenType type;

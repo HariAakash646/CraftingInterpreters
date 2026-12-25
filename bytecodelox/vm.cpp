@@ -6,6 +6,7 @@
 #include "debug.hpp"
 #include "value.hpp"
 
+#include <memory>
 #include <print>
 #include <functional>
 
@@ -14,8 +15,24 @@ VM::VM() {
 }
 
 InterpretResult VM::interpret(std::string_view source) {
-    compile(source);
-    return InterpretResult::INTERPRET_OK;
+    chunk = std::make_unique<Chunk>();
+
+    if(!compile(source, chunk)) {
+        chunk = nullptr;
+        return InterpretResult::INTERPRET_COMPILE_ERROR;
+    }
+
+    // std::println("Chunk Size: {}", chunk->code.size());
+    // for(auto e : chunk->code) {
+    //     std::print("{} ", e);
+    // }
+    // std::print("\n");
+    // return InterpretResult::INTERPRET_OK;
+
+    ip = chunk->code.data();
+    InterpretResult result = run();
+
+    return result;
 }
 
 InterpretResult VM::run() {
