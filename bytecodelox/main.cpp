@@ -45,8 +45,8 @@ static void runFile(VM &vm, const std::filesystem::path& path) {
     std::string source = readFile(path);
     InterpretResult result = vm.interpret(source);
 
-    if(result == InterpretResult::INTERPRET_COMPILE_ERROR) exit(65);
-    if(result == InterpretResult::INTERPRET_RUNTIME_ERROR) exit(70);
+    if(result == InterpretResult::COMPILE_ERROR) exit(65);
+    if(result == InterpretResult::RUNTIME_ERROR) exit(70);
 
 }
 

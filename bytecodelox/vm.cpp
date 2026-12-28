@@ -19,7 +19,7 @@ InterpretResult VM::interpret(std::string_view source) {
 
     if(!compile(source, chunk)) {
         chunk = nullptr;
-        return InterpretResult::INTERPRET_COMPILE_ERROR;
+        return InterpretResult::COMPILE_ERROR;
     }
 
     // std::println("Chunk Size: {}", chunk->code.size());
@@ -57,26 +57,39 @@ InterpretResult VM::run() {
             case OpCode::OP_RETURN: {
                 printValue(pop());
                 std::print("\n");
-                return InterpretResult::INTERPRET_OK;
+                return InterpretResult::OK;
             }
             case OpCode::OP_ADD: {
-                binaryOp<std::plus<>{}>();
+                if(!binaryOp<std::plus<>{}>()) return InterpretResult::RUNTIME_ERROR;
                 break;
             }
             case OpCode::OP_SUBTRACT: {
-                binaryOp<std::minus<>{}>();
+                if(!binaryOp<std::minus<>{}>()) return InterpretResult::RUNTIME_ERROR;
                 break;
             }
             case OpCode::OP_MULTIPLY: {
-                binaryOp<std::multiplies<>{}>();
+                if(!binaryOp<std::multiplies<>{}>()) return InterpretResult::RUNTIME_ERROR;
                 break;
             }
             case OpCode::OP_DIVIDE: {
-                binaryOp<std::divides<>{}>();
+                if(!binaryOp<std::divides<>{}>()) return InterpretResult::RUNTIME_ERROR;
                 break;
             }
+            case OpCode::OP_GREATER: {
+                if(!binaryOp<std::greater<>{}>()) return InterpretResult::RUNTIME_ERROR;
+                break;
+            }
+            case OpCode::OP_LESS: {
+                if(!binaryOp<std::less<>{}>()) return InterpretResult::RUNTIME_ERROR;
+                break;
+            }
+            case OpCode::OP_NOT: push(Value(pop().isFalsey())); break;
             case OpCode::OP_NEGATE: {
-                push(-pop());
+                if(!peek(0).isNumber()) {
+                    runtimeError("Operand must be a number.");
+                    return InterpretResult::RUNTIME_ERROR;
+                }
+                push(Value(-pop().asNumber()));
                 break;
             }
             case OpCode::OP_CONSTANT: {
@@ -84,6 +97,16 @@ InterpretResult VM::run() {
                 push(constant);
                 break;
             }
+            case OpCode::OP_NIL: push(Value()); break;
+            case OpCode::OP_FALSE: push(Value(false)); break;
+            case OpCode::OP_TRUE: push(Value(true)); break;
+            case OpCode::OP_EQUAL: {
+                Value a = pop();
+                Value b = pop();
+                push(Value(valuesEqual(a, b)));
+                break;
+            }
+
         }
     }
 }

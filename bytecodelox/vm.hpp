@@ -3,15 +3,17 @@
 #include "chunk.hpp"
 
 #include <array>
+#include <format>
+#include <print>
 #include <string_view>
 #include <memory>
 
 inline constexpr int STACK_MAX = 256;
 
 enum class InterpretResult {
-    INTERPRET_OK,
-    INTERPRET_COMPILE_ERROR,
-    INTERPRET_RUNTIME_ERROR
+    OK,
+    COMPILE_ERROR,
+    RUNTIME_ERROR
 };
 
 class VM {
@@ -30,12 +32,28 @@ private:
     void resetStack();
     void push(Value value);
     Value pop();
+    Value peek(int distance) const;
 
     template <auto Op>
-    void binaryOp() {
-        Value b = pop();
-        Value a = pop();
-        push(Op(a, b));
+    bool binaryOp() {
+        if(!peek(0).isNumber() || ! peek(1).isNumber()) {
+            runtimeError("Operands must be numbers.");
+            return false;
+        }
+        double b = pop().asNumber();
+        double a = pop().asNumber();
+        push(Value(Op(a, b)));
+        return true;
+    }
+
+    template <typename... Args>
+    void runtimeError(std::format_string<Args...> format, const Args&&... args) {
+        std::println(stderr, format, std::forward<Args>(args)...);
+
+        std::size_t instruction = ip - (chunk->code.data()) - 1;
+        int line = chunk->lines[instruction];
+        std::println(stderr, "[line {}] in script", line);
+        resetStack();
     }
 };
 
@@ -51,4 +69,8 @@ inline void VM::push(Value value) {
 inline Value VM::pop() {
     stackTop--;
     return *stackTop;
+}
+
+inline Value VM::peek(int distance) const {
+    return stackTop[-1 - distance];
 }

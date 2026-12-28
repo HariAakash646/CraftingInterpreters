@@ -85,6 +85,8 @@ void advance(Scanner &scanner) {
 
         errorAtCurrent(parser.current.lexeme);
     }
+
+    // std::println("{}", std::to_underlying(parser.current.type));
 }
 
 void consume(Scanner &scanner, TokenType type, std::string message) {
@@ -142,10 +144,25 @@ void binary(Scanner& scanner) {
     const ParseRule &rule = getRule(operatorType);
     parsePrecedence(scanner, next(rule.precedence));
     switch (operatorType) {
+        case TokenType::BANG_EQUAL: emitBytes(std::to_underlying(OpCode::OP_EQUAL), std::to_underlying(OpCode::OP_NOT)); break;
+        case TokenType::EQUAL_EQUAL: emitByte(std::to_underlying(OpCode::OP_EQUAL)); break;
+        case TokenType::GREATER_EQUAL: emitBytes(std::to_underlying(OpCode::OP_LESS), std::to_underlying(OpCode::OP_NOT)); break;
+        case TokenType::GREATER: emitByte(std::to_underlying(OpCode::OP_GREATER)); break;
+        case TokenType::LESS_EQUAL: emitBytes(std::to_underlying(OpCode::OP_GREATER), std::to_underlying(OpCode::OP_NOT)); break;
+        case TokenType::LESS: emitByte(std::to_underlying(OpCode::OP_LESS)); break;
         case TokenType::PLUS: emitByte(std::to_underlying(OpCode::OP_ADD)); break;
         case TokenType::MINUS: emitByte(std::to_underlying(OpCode::OP_SUBTRACT)); break;
         case TokenType::STAR: emitByte(std::to_underlying(OpCode::OP_MULTIPLY)); break;
         case TokenType::SLASH: emitByte(std::to_underlying(OpCode::OP_DIVIDE)); break;
+        default: return;
+    }
+}
+
+void literal(Scanner&) {
+    switch (parser.previous.type) {
+        case TokenType::FALSE: emitByte(std::to_underlying(OpCode::OP_FALSE)); break;
+        case TokenType::TRUE: emitByte(std::to_underlying(OpCode::OP_TRUE)); break;
+        case TokenType::NIL: emitByte(std::to_underlying(OpCode::OP_NIL)); break;
         default: return;
     }
 }
@@ -160,7 +177,7 @@ void number(Scanner&) {
     std::from_chars(parser.previous.lexeme.data(),
                     parser.previous.lexeme.data() + parser.previous.lexeme.size(),
                     value);
-    emitConstant(value);
+    emitConstant(Value(value));
 }
 
 void unary(Scanner& scanner) {
@@ -170,6 +187,7 @@ void unary(Scanner& scanner) {
 
     switch (operatorType) {
         case TokenType::MINUS: emitByte(std::to_underlying(OpCode::OP_NEGATE)); break;
+        case TokenType::BANG: emitByte(std::to_underlying(OpCode::OP_NOT)); break;
         default: return;
     }
 } 
@@ -182,11 +200,22 @@ inline constexpr auto rules = [] {
     };
 
     set(TokenType::LEFT_PAREN,  grouping, nullptr, Precedence::NONE);
+    set(TokenType::BANG, unary, nullptr, Precedence::NONE);
     set(TokenType::MINUS,       unary,    binary,  Precedence::TERM);
     set(TokenType::PLUS,        nullptr,  binary,  Precedence::TERM);
     set(TokenType::SLASH,       nullptr,  binary,  Precedence::FACTOR);
     set(TokenType::STAR,        nullptr,  binary,  Precedence::FACTOR);
     set(TokenType::NUMBER,      number,   nullptr, Precedence::NONE);
+    set(TokenType::FALSE, literal, nullptr, Precedence::NONE);
+    set(TokenType::TRUE, literal, nullptr, Precedence::NONE);
+    set(TokenType::NIL, literal, nullptr, Precedence::NONE);
+
+    set(TokenType::BANG_EQUAL, nullptr, binary, Precedence::EQUALITY);
+    set(TokenType::EQUAL_EQUAL, nullptr, binary, Precedence::EQUALITY);
+    set(TokenType::GREATER, nullptr, binary, Precedence::COMPARISON);
+    set(TokenType::GREATER_EQUAL, nullptr, binary, Precedence::COMPARISON);
+    set(TokenType::LESS, nullptr, binary, Precedence::COMPARISON);
+    set(TokenType::LESS_EQUAL, nullptr, binary, Precedence::COMPARISON);
     return r;
 }();
 
